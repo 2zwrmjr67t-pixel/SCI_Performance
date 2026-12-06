@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Bola Parada · Semana de treino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Parte 2 do estudo: a semana de treino. Mesma linguagem da página de rotinas (nuvem de pontos sobre preto, vermelho Inter,
+   bola amarela, proteção em azul) e os mesmos dados: rotinas E-01, E-02, F-01, E-03 e escalação de teste com números do Sofascore.
+   Aqui o tempo corre sozinho e o dia da semana escolhe o que a cena mostra. */
+:root{
+  color-scheme:dark;
+  --ink:#0F0D0D;--ink-2:#171414;--line:#2E2828;--line-2:#3D3535;
+  --fg:#F3EFEA;--fg-2:#C8BFB7;--fg-3:#968D85;
+  --red:#D3122C;--red-hi:#EF3A50;--red-soft:#F4B4AE;--ball:#F2C14E;--pro:#86B3CC;--ok:#73C28E;--warn:#E6B64C;
+  --display:'Archivo','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));
+}
+@media (min-width:760px){:root{--gl:max(40px,env(safe-area-inset-left,0px));--gr:max(40px,env(safe-area-inset-right,0px))}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,select{font:inherit;color:inherit}
+.brk{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);margin:0}
+.brk::before{content:"[ ";color:var(--red-hi)}.brk::after{content:" ]";color:var(--red-hi)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid;white-space:nowrap;vertical-align:2px}
+.tag.v{color:var(--ok);border-color:rgba(115,194,142,.45);background:rgba(115,194,142,.08)}
+.tag.i{color:var(--warn);border-color:rgba(230,182,76,.45);background:rgba(230,182,76,.08)}
+.wrap{padding:0 var(--gr) 0 var(--gl);max-width:1320px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:10;background:rgba(15,13,13,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.hud-in{height:52px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--gr) 0 var(--gl)}
+.brand{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:18px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.brand span{color:var(--red-hi)}.brand .d3{color:var(--fg-3)}@media (max-width:520px){.brand .d3{display:none}}
+.back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2);text-decoration:none;border:1px solid var(--line-2);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.back:hover{color:var(--fg);border-color:var(--fg-3)}
+
+/* cabeçalho e dias */
+.head{padding-top:28px;padding-bottom:14px}
+.giant{font-family:var(--display);font-weight:800;font-stretch:75%;text-transform:uppercase;line-height:.84;letter-spacing:-.012em;font-size:clamp(40px,6vw,78px);margin:12px 0 0}
+.giant em{font-style:normal;color:var(--red-hi)}
+.lede{display:flex;justify-content:space-between;align-items:end;gap:16px 28px;flex-wrap:wrap;margin-top:14px}
+.lede p{max-width:60ch;color:var(--fg-2);font-size:15.5px;line-height:1.5;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}
+.day{border:1px solid var(--line-2);background:var(--ink-2);border-radius:12px;padding:9px 4px 10px;cursor:pointer;text-align:center;min-height:66px}
+.day b{display:block;font-family:var(--display);font-stretch:78%;font-weight:800;font-size:22px;line-height:1;text-transform:uppercase}
+.day span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--fg-3);margin-top:4px}
+.day i{display:block;width:20px;height:3px;border-radius:2px;margin:7px auto 0;background:var(--line-2)}
+.day[aria-pressed=true]{border-color:var(--red-hi);background:#1d1517}
+.day[aria-pressed=true] b{color:var(--red-hi)}
+.day:focus-visible,.seg button:focus-visible,.ctl button:focus-visible{outline:2px solid var(--ball);outline-offset:2px}
+@media (max-width:600px){.day b{font-size:18px}.day span{font-size:9.5px;letter-spacing:0}}
+
+/* palco 3D */
+.stage{position:relative;height:clamp(380px,62vh,660px);border:1px solid var(--line-2);border-radius:18px;overflow:hidden;background:var(--ink)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,rgba(15,13,13,0) 55%,rgba(15,13,13,.75) 100%)}
+.cap{position:absolute;left:14px;bottom:14px;width:min(420px,calc(100% - 28px));display:grid;gap:8px;padding:16px 18px;border:1px solid var(--line-2);border-radius:16px;background:rgba(15,13,13,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pname{font-family:var(--display);font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:clamp(26px,3vw,38px);line-height:.9;margin:0}
+.pseg{display:flex;gap:4px}.pseg span{flex:1;height:3px;background:var(--line-2);overflow:hidden}
+.pseg span i{display:block;height:100%;background:var(--red-hi);transform-origin:0 50%;transform:scaleX(0)}
+.pstep{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}.pstep span{color:var(--fg-3)}
+.pcap{margin:0;font-size:14px;line-height:1.5;color:var(--fg-2);min-height:3em}.pcap b{color:var(--fg);font-weight:600}
+.cnt{position:absolute;right:14px;top:14px;text-align:right;padding:10px 12px;border-radius:12px;background:rgba(15,13,13,.78);border:1px solid var(--line-2)}
+.cnt b{display:block;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:40px;line-height:.85;color:var(--ball)}
+.cnt span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-2)}
+.mode{position:absolute;left:14px;top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:rgba(15,13,13,.78);border:1px solid var(--line-2);color:var(--fg)}
+.mode::before{content:"● ";color:var(--red-hi)}
+#fallback{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--fg-2)}
+@media (max-width:760px){.cap{position:static;width:auto;border-radius:0 0 18px 18px;border-width:1px 0 0}.stage{height:auto;display:flex;flex-direction:column}.stage .gl{position:relative;height:56vh;min-height:330px}.cnt b{font-size:30px}}
+.stage .gl{position:absolute;inset:0}
+@media (max-width:760px){.stage .gl{position:relative}}
+
+/* controles */
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.ctl button,.ctl select{appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:9px 14px;min-height:42px;cursor:pointer;font-size:13.5px;font-weight:600}
+.ctl select{padding-right:14px;background:var(--ink-2)}
+.ctl button[aria-pressed=true]{border-color:var(--fg-2);background:var(--ink-2)}
+.ctl #play{background:var(--red);border-color:var(--red);color:#fff}
+.ctl .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);margin:0 2px 0 8px}
+#layers{display:none}
+
+/* ficha do dia + escalação */
+.duo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:18px}
+@media (max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line-2);border-radius:16px;padding:18px 20px;background:var(--ink-2)}
+.card h2{font-family:var(--display);font-weight:800;font-stretch:78%;text-transform:uppercase;font-size:clamp(28px,3.2vw,40px);line-height:.92;margin:10px 0 10px}
+.card .obj{color:var(--fg-2);margin:0 0 14px;line-height:1.5}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0 0 14px;padding:12px 0;border-block:1px solid var(--line-2)}
+.facts div{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+.facts b{display:block;font-family:var(--body);font-size:15px;letter-spacing:0;text-transform:none;color:var(--fg);font-weight:600;margin-top:3px}
+.card ol{margin:0 0 14px;padding-left:20px;color:var(--fg-2)}.card li{margin-bottom:6px;line-height:1.45}.card li b{color:var(--fg)}
+.src{font-size:12.5px;color:var(--fg-3);border-top:1px solid var(--line-2);padding-top:10px;line-height:1.5}
+#roster{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+#roster li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start}
+#roster .ch2{height:24px;border-radius:12px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:600;background:var(--red);color:#fff}
+#roster .ch2.pro{background:transparent;border:1.5px solid var(--pro);color:var(--fg)}
+#roster li.off{opacity:.35}
+#roster b{display:block;font-size:13px;font-weight:600;line-height:1.2}#roster b.open{color:var(--fg-3)}
+#roster span.d{display:block;font-size:11px;color:var(--fg-2);line-height:1.35;margin-top:2px}
+#roster .ae{font-family:var(--display);font-stretch:80%;font-weight:800;font-size:20px;line-height:1}#roster .ae.hi{color:var(--red-hi)}
+.rsrc{margin:12px 0 0;font-size:11.5px;color:var(--fg-3);line-height:1.4}
+
+/* análise */
+.an{padding-top:44px;padding-bottom:30px}
+.bigq{font-family:var(--display);font-stretch:80%;font-weight:750;font-size:clamp(32px,4.6vw,60px);line-height:.98;max-width:18ch;margin:12px 0 0}
+.bigq em{font-style:normal;color:var(--red-hi)}
+.an .lead{color:var(--fg-2);max-width:70ch;line-height:1.5;margin:12px 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line-2);border-radius:14px;padding:14px 16px;background:var(--ink-2);display:grid;gap:6px}
+.kpi b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:clamp(36px,4.6vw,56px);line-height:.85}
+.kpi p{margin:0;font-size:13.5px;color:var(--fg-2);line-height:1.35}
+.kpi em{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+.rows{border:1px solid var(--line-2);border-radius:14px;padding:6px 16px;background:var(--ink-2)}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr) 110px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row .d b{font-family:var(--display);font-stretch:78%;font-weight:800;font-size:19px;text-transform:uppercase}
+.row .d span{display:block;font-family:var(--mono);font-size:10px;color:var(--fg-3)}
+.sbar{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--line)}
+.sbar i{display:block;height:100%}
+.row .m{font-size:12.5px;color:var(--fg-2);margin-top:4px}
+.heads{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.heads i{width:9px;height:9px;border-radius:50%;background:var(--ball)}
+.heads small{width:100%;text-align:right;font-family:var(--mono);font-size:10px;color:var(--fg-3)}
+.row.sel{background:linear-gradient(90deg,rgba(211,18,44,.14),transparent)}
+.keyl{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:10px 2px 0}
+.keyl span::before{content:"";display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:22px}
+.grid3 div{border:1px solid var(--line-2);border-radius:14px;padding:16px 18px;background:var(--ink-2);font-size:14px;color:var(--fg-2);line-height:1.5}
+.grid3 b{display:block;color:var(--fg);font-size:15.5px;margin-bottom:6px}
+.grid3 .tag{margin-top:4px}
+.foot{font-size:12.5px;color:var(--fg-3);border-top:1px solid var(--line);margin-top:24px;padding-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="hud"><div class="hud-in"><span class="brand">Bola <span>parada</span><span class="d3"> · semana de treino</span></span><a class="back" href="./">‹ Rotinas 3D</a></div></div>
+
+<header class="wrap head">
+  <p class="brk">SC Internacional · GT Futebol · Parte 2 · proposta para validar</p>
+  <h1 class="giant">A semana <em>de bola parada</em></h1>
+  <div class="lede">
+    <p>Toque num dia: a cena mostra o que se treina com as rotinas do estudo e a escalação de teste. Blocos curtos, construção em camadas e teto de cabeceio, a partir dos benchmarks Jover, Georgson e Buttgereit.</p>
+    <div class="seg" role="group" aria-label="Tipo de semana"><button id="w1" aria-pressed="true">1 jogo</button><button id="w2" aria-pressed="false">2 jogos</button></div>
+  </div>
+  <div class="days" id="days" role="group" aria-label="Dias da semana"></div>
+</header>
+
+<main class="wrap">
+  <div class="stage">
+    <div class="gl" id="gl"><div class="vig"></div><span class="mode" id="mode">Carregando</span><div class="cnt"><b id="cntN">0</b><span>cabeceios<br>nesta repetição</span></div><div id="fallback">O navegador não iniciou o WebGL. A ficha do dia e a análise continuam válidas.</div></div>
+    <div class="cap">
+      <p class="brk" id="pbrk"></p>
+      <h2 class="pname" id="pname"></h2>
+      <div class="pseg" id="pseg"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+      <p class="pstep" id="pstep"></p>
+      <p class="pcap" id="pcap" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="ctl">
+    <button id="play">Pausar</button><button id="restart">Reiniciar</button>
+    <select id="speed" aria-label="Velocidade"><option value="0.5">0,5×</option><option value="1" selected>1×</option></select>
+    <span class="lab">Câmera</span>
+    <button data-cam="rot" aria-pressed="true">Roteiro</button><button data-cam="aer" aria-pressed="false">Aérea</button><button data-cam="gol" aria-pressed="false">Atrás do gol</button>
+  </div>
+  <div class="ctl">
+    <span class="lab">Rotinas da semana</span>
+    <select id="rA" aria-label="Rotina principal"></select><select id="rB" aria-label="Segunda rotina"></select>
+  </div>
+  <div class="ctl" id="layers">
+    <span class="lab">Camadas</span>
+    <button data-layer="1" aria-pressed="false">1 · Cobrador</button><button data-layer="2" aria-pressed="false">2 · + Inter</button><button data-layer="3" aria-pressed="true">3 · + Defesa em sombra</button>
+  </div>
+
+  <div class="duo">
+    <article class="card" id="card" aria-live="polite"></article>
+    <aside class="card">
+      <p class="brk" id="rtitle">Escalação</p>
+      <ul id="roster"></ul>
+      <p class="rsrc">% = duelos aéreos ganhos. Sofascore, Brasileirão 2026, extração de 29/10/2026; inclui bola rolando e bola parada. Funções de teste, as mesmas da página de rotinas. <span class="tag i">Inferência</span></p>
+    </aside>
+  </div>
+</main>
+
+<section class="wrap an">
+  <p class="brk" id="anBrk">Análise da semana</p>
+  <p class="bigq" id="anQ"></p>
+  <p class="lead" id="anLead"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="rows" id="rows"></div>
+  <div class="keyl"><span style="--c:var(--red)">Coletivo (min)</span><span style="--c:var(--pro)">Unidades e individual (min)</span><span style="--c:var(--fg-3)">Vídeo (min)</span><span style="--c:var(--ball)">● cabeceio de alta força por zagueiro-alvo</span></div>
+  <div class="grid3">
+    <div><b>Regras que moldam a semana</b>Blocos coletivos de 10 a 15 min <span class="tag v">Verificado · Jover, Standard Sport</span><br>Cerca de 40 min coletivos e 60 min em unidades por semana <span class="tag v">Verificado · Georgson, Tottenham 2025</span></div>
+    <div><b>Cabeceio</b>Até 10 de alta força por semana <span class="tag v">Verificado · FA/Premier League 2021</span><br>Nada de cabeceio repetido na véspera nem no dia seguinte ao jogo <span class="tag v">Verificado · Federação Escocesa 2022</span></div>
+    <div><b>Limitações</b>Distribuição por dia, durações e volumes são proposta deste estudo. Os clipes de vídeo de segunda-feira são exemplos, não lances reais. Altura não é alcance; a escalação é de teste. <span class="tag i">Hipótese</span></div>
+  </div>
+  <p class="foot">Parte 2 do estudo de bola parada. Derivada do documento “Três Escolas” (dez/2026). Não é a agenda de nenhum clube nem prescrição de treino: validar com comissão técnica, preparação física e departamento médico.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const smooth=t=>t*t*(3-2*t);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small=Math.min(innerWidth,innerHeight)<700;
+const S=.09;const P2=(x,y)=>[(x-380)*S,(y-40)*S];
+
+/* ================= semana (dados) ================= */
+const W1=[
+ {d:'Seg',md:'D+1',type:'video',col:0,uni:0,vid:15,cab:0,dur:'10–15 min',grupo:'Individual e por unidade',fmt:'Sala ou tablet',
+  title:A=>'Vídeo de feedback',obj:A=>'Devolver o jogo jogador a jogador, sem campo e sem cabeceio.',
+  steps:A=>['Separar <b>2–3 clipes</b> por jogador ou unidade','Abrir sempre pelo <b>positivo</b>; o corretivo vem com orientação','Fechar com uma tarefa para a semana'],
+  src:'Georgson (Spiideo, 2023): filmar tudo, mostrar pouco, positivo primeiro. Regra escocesa: sem cabeceio no dia seguinte ao jogo.'},
+ {d:'Ter',md:'D+2',type:'folga',col:0,uni:0,vid:0,cab:0,dur:'—',grupo:'—',fmt:'—',
+  title:A=>'Folga ou regenerativo',obj:A=>'Sem bola parada. Recuperação.',steps:A=>['Nenhuma atividade de bola parada'],src:'Microciclo de semana com um jogo.'},
+ {d:'Qua',md:'D-4',type:'unidades',col:0,uni:25,vid:0,cab:0,dur:'20–30 min extra',grupo:'Cobrador + goleiro; marcadores em paralelo',fmt:'Subgrupo',
+  title:A=>'Unidades: cobrador',obj:(A,B)=>'Precisão nas zonas das duas rotinas da semana: '+A.code+' e '+B.code+'.',
+  steps:(A,B)=>['<b>6–10 cobranças por pé</b> para cada zona-alvo','Alan Patrick acerta 29% dos cruzamentos: medir acerto por zona em vídeo','Em paralelo, marcadores treinam técnica sem bola aérea'],
+  src:'Jover: o cobrador é a primeira peça. Buttgereit: técnica do cobrador. Georgson: subgrupos.'},
+ {d:'Qui',md:'D-3',type:'camadas',col:15,uni:15,vid:0,cab:4,dur:'10–15 min',grupo:'Coletivo; reservas na sombra do adversário',fmt:'Em camadas',
+  title:A=>A.code+' em camadas',obj:A=>'Instalar a '+A.code+' · '+A.name+' como um quebra-cabeça: uma peça de cada vez.',
+  steps:A=>['<b>Camada 1</b>: só o cobrador e a bola na zona-alvo','<b>Camada 2</b>: entram os jogadores do Inter e suas corridas','<b>Camada 3</b>: entra a defesa simulada, em sombra, sem disputar'],
+  src:'Jover (Standard Sport): cobrador → atacantes → defensores; blocos de 10–15 min. Georgson: pouca informação por sessão.'},
+ {d:'Sex',md:'D-2',type:'oposicao',col:15,uni:15,vid:0,cab:6,dur:'10–15 min',grupo:'Coletivo completo',fmt:'Oposição ativa',
+  title:A=>'Oposição ativa e proteção',obj:(A,B)=>'As duas rotinas da semana, '+A.code+' e '+B.code+', contra defesa ativa, incluindo a segunda bola.',
+  steps:A=>['Cobrança real; defesa disputa','Só os <b>zagueiros-alvo</b> atacam a bola com contato pleno: dia principal de cabeceio','Registrar o desfecho da proteção: posse mantida, recuperação ou transição perigosa'],
+  src:'Teto inglês: 10 cabeceios de alta força por semana. Liverpool 2025/26: gols sofridos na segunda fase do lance.'},
+ {d:'Sáb',md:'D-1',type:'walk',col:10,uni:0,vid:0,cab:0,dur:'10 min',grupo:'Coletivo, sem oposição',fmt:'Walk-through',
+  title:A=>'Ensaio de véspera',obj:A=>'Relembrar posições e gatilhos sem desgaste e sem cabeceio forte.',
+  steps:A=>['Caminhar a rotina a <b>50–70%</b> da velocidade','Bola lançada à mão; <b>sem cabeceio forte</b>','Chamar cada rotina pelo código: '+A.code],
+  src:'Regra escocesa: sem cabeceio repetido na véspera. Estudos de microciclo: bola parada no fim da sessão de véspera.'},
+ {d:'Dom',md:'Jogo',type:'jogo',col:5,uni:0,vid:0,cab:0,dur:'5–10 min antes',grupo:'Titulares',fmt:'Lembrete + jogo',
+  title:A=>'Jogo',obj:A=>'Executar e registrar a resposta do adversário para o vídeo de segunda.',
+  steps:A=>['Lembretes curtos no aquecimento','Especialista com autonomia à beira do campo nos lances parados','Analista registra execução e reação do adversário'],
+  src:'Jover: autonomia à beira do campo (Premier League). Georgson: vídeo ao vivo para ajustar sem emoção.'}
+];
+const W2=[
+ {...W1[2],d:'Seg',md:'D+1·D-2',vid:10,uni:15,dur:'10 + 15 min',grupo:'Titulares no vídeo; reservas no campo',title:A=>'Vídeo curto + reservas no cobrador',
+  obj:(A,B)=>'Titulares recuperam e veem as rotinas de quarta; reservas treinam as zonas de '+A.code+' e '+B.code+'.',
+  steps:A=>['Vídeo de 10 min com as rotinas do próximo jogo','Reservas: cobranças para as zonas-alvo','<b>Nenhum cabeceio</b> para quem jogou no domingo'],src:'Georgson: aproveitar minutos fora do campo. Regra escocesa.'},
+ {...W1[5],d:'Ter',md:'D-1'},
+ {...W1[6],d:'Qua',md:'Jogo'},
+ {...W1[0],d:'Qui',md:'D+1',vid:10,dur:'10 min'},
+ {...W1[4],d:'Sex',md:'D-2',col:20,uni:10,cab:6,dur:'15–20 min',title:A=>'Único dia com cabeceio',
+  obj:(A,B)=>'Concentrar no único dia possível o contato aéreo, com '+A.code+' e '+B.code+'.',src:'Implicação da regra escocesa numa semana de quarta e domingo. Teto inglês de 10.'},
+ {...W1[5],d:'Sáb',md:'D-1'},
+ {...W1[6],d:'Dom',md:'Jogo'}
+];
+let week=W1,dayIdx=3,layer=3,camMode='rot';
+let startDay=()=>{};
+const PLAYS=[
+ {key:'e01',ref:'Arsenal 5×0 Crystal Palace (jan/2024) e Arsenal x Tottenham (abr/2024) <span class="tag v">Training Ground Guru</span>',dado:'Escanteio fechado: 0,14 xG por chute no 1º contato, contra 0,08 do aberto <span class="tag v">Opta 2022-23</span>',dfn:'Mista: 3 em zona (com o poste), 4 individuais, 1 na curta, 1 no rebote, 1 para o contra-ataque. Inter: 5 na área, 1 na curta, sobra e 2 na proteção.',code:'E-01',name:'Cortina no goleiro',tag:'Escanteio · direita · fechado',sub:'Cobrança fechada de canhoto pela direita.',
+  frames:[
+   {t:'Posição inicial',d:'Zagueiros-alvo começam longe do gol, <b>Z1</b> atrás da linha. <b>BL</b> e <b>IS</b> perto da pequena área. Dois na proteção e um na sobra desde o início.'},
+   {t:'Movimentos',d:'<b>BL</b> se posiciona parado na frente do goleiro. <b>IS</b> corre ao 1º pau e leva seu marcador. <b>Z1</b> ataca a zona do goleiro vindo de trás; <b>Z2</b> vai à marca do pênalti.'},
+   {t:'Cobrança',d:'Bola fechada e rápida na zona do goleiro. O goleiro não sai porque <b>BL</b> ocupa o caminho; <b>Z1</b> chega livre.'},
+   {t:'Proteção',d:'<b>S</b> segura a segunda bola na meia-lua; os dois <b>P</b> fecham o contra-ataque. Registrar o desfecho: posse mantida, recuperação sem transição ou transição perigosa.'}],
+  items:[
+   {id:'C',k:'att',p:[[718,52]]},{id:'GR',k:'gk',p:[[372,58],[372,58],[378,62]]},
+   {id:'BL',k:'att',p:[[440,150],[404,88]]},{id:'IS',k:'att',p:[[476,156],[456,86]],decoy:1},
+   {id:'Z1',k:'att',p:[[290,182],[352,104]]},{id:'Z2',k:'att',p:[[440,210],[398,162]]},
+   {id:'Z3',k:'att',p:[[300,214],[300,150],[318,112]]},{id:'A',k:'att',p:[[690,122]]},
+   {id:'S',k:'pro',p:[[380,262]]},{id:'P',k:'pro',p:[[250,316],[250,316],[250,316],[336,396]]},{id:'P2',k:'pro',p:[[510,316],[510,316],[510,316],[426,402]],lab:'P'},{id:'G',k:'att',p:[[380,1150]]},
+   {id:'pt',k:'def',lab:'PT',p:[[430,50]]},
+   {id:'z1',k:'def',lab:'ZN',p:[[322,88],[322,88],[336,94],[330,132]]},
+   {id:'z2',k:'def',lab:'ZN',p:[[376,114],[374,112],[364,106],[372,140]]},
+   {id:'i1',k:'def',lab:'IND',p:[[306,160],[328,136],[344,116],[350,150]]},
+   {id:'i2',k:'def',lab:'IND',p:[[468,132],[446,104]]},
+   {id:'i3',k:'def',lab:'IND',p:[[426,192],[408,182],[402,170]]},
+   {id:'i4',k:'def',lab:'IND',p:[[318,200],[310,156],[322,126]]},
+   {id:'cr',k:'def',lab:'CR',p:[[660,100]]},
+   {id:'rb',k:'def',lab:'RB',p:[[424,232],[424,232],[424,232],[404,250]]},{id:'ca',k:'def',lab:'CA',p:[[392,470],[392,470],[392,470],[376,420]]}],
+  blocks:[[383,78,393,68,1]],
+  balls:[{p0:[710,56],c:[560,170],p1:[362,98],h0:.11,h1:2.5,apex:6.5,at:2}],
+  zone:[214,236,332,104],
+  FP:[[.05,0],[.28,1],[.37,1],[.62,2],[.78,2],[.97,3]],
+  K:[[0,[0,33,31],[0,0,9]],[.15,[0,31,27],[0,0,9]],[.28,[-13,5.6,27],[3,1,6]],[.37,[-13,5.6,27],[3,1,6]],[.5,[34.5,4.2,-3.6],[6,1.4,8]],[.65,[25,6.5,15],[-1,1.6,5]],[.78,[18,9,24],[0,1,8]],[.97,[0,27,54],[0,0,19]]],
+  CO:[{t:'Adversário · misto · 3 zona + 4 individuais',a:'z2',f:[-1,0.55]},{t:'CA · fica para o contra-ataque · os 2 P cuidam',a:'ca',f:[2.55,3.5]},
+   {t:'BL · perto da pequena área',a:'BL',f:[-1,.55]},{t:'Z1 · começa longe do gol',a:'Z1',f:[-1,.55]},{t:'2 P + S · proteção desde o início',a:'S',f:[-1,.55],cls:'pro'},
+   {t:'Bloqueio parado · sem braços',a:'blk0',f:[.75,1.45]},{t:'Isca · arrasta ao 1º pau',a:'IS',f:[.75,1.45]},{t:'Z1 · ataca a zona do goleiro',a:'Z1',f:[.75,1.45]},
+   {t:'Fechada · canhoto pela direita',a:'ball',f:[1.08,1.85],cls:'ball'},{t:'Fechado · 0,14 xG por chute · Opta',a:'end0',f:[1.9,2.55],cls:'ball'},
+   {t:'Estrutura de proteção · 2 + 1',a:'zone',f:[2.6,3.5],cls:'pro'},{t:'Registrar desfecho 1 · 2 · 3',a:'S',f:[2.75,3.5]}]},
+
+ {key:'e02',ref:'Mirassol 3×1 Inter (out/2025), dois gols de escanteio <span class="tag v">Trivela</span> · desvio no 1º pau do Arsenal em 2026-27 <span class="tag v">Opta</span>',dado:'Com a arbitragem punindo bloqueio, o Arsenal ficou 7 rodadas sem gol de escanteio em 2026-27 e passou a desviar no 1º pau <span class="tag v">Opta Analyst</span>',dfn:'Individual: 5 marcadores, 1 no poste, 1 à frente do goleiro, 1 na curta, 1 no rebote, 1 para o contra-ataque. Inter: 6 na área, 1 na curta, sobra e 2 na proteção.',code:'E-02',name:'Desvio no 1º pau',tag:'Escanteio · esquerda · 1º pau',sub:'Bola forte em meia altura; plano B quando a arbitragem pune bloqueio no goleiro.',
+  frames:[
+   {t:'Posição inicial',d:'<b>Z1</b> e <b>BL</b> lado a lado no limite da área; <b>Z2</b> e <b>Z3</b> mais longe, prontos para chegar.'},
+   {t:'Movimentos',d:'<b>BL</b> trava o marcador de <b>Z1</b>, que ataca o 1º pau. <b>Z2</b> corre ao 2º pau e <b>Z3</b> ao centro da pequena área.'},
+   {t:'Cobrança e desvio',d:'Bola forte, em meia altura, no 1º pau. <b>Z1</b> desvia para a segunda zona, onde <b>Z2</b> e <b>Z3</b> chegam.'},
+   {t:'Proteção',d:'Mesma estrutura: sobra na meia-lua e dois atrás. O desvio gera bolas soltas, então a sobra trabalha mais aqui.'}],
+  items:[
+   {id:'C',k:'att',p:[[42,52]]},{id:'GR',k:'gk',p:[[392,58]]},
+   {id:'Z1',k:'att',p:[[320,160],[326,104]]},{id:'BL',k:'att',p:[[278,150],[288,116]]},
+   {id:'Z2',k:'att',p:[[462,186],[430,106]]},{id:'Z3',k:'att',p:[[406,220],[392,124]]},
+   {id:'IS',k:'att',p:[[500,160],[476,96]],decoy:1},{id:'A',k:'att',p:[[70,112]]},
+   {id:'S',k:'pro',p:[[380,262]]},{id:'P',k:'pro',p:[[250,316],[250,316],[250,316],[336,396]]},{id:'P2',k:'pro',p:[[510,316],[510,316],[510,316],[426,402]],lab:'P'},{id:'G',k:'att',p:[[380,1150]]},
+   {id:'pt',k:'def',lab:'PT',p:[[336,50]]},
+   {id:'zg',k:'def',lab:'ZN',p:[[360,86],[360,86],[364,92]]},
+   {id:'i1',k:'def',lab:'IND',p:[[302,140],[306,138],[310,128],[318,140]]},
+   {id:'i2',k:'def',lab:'IND',p:[[448,166],[438,130],[428,118]]},
+   {id:'i3',k:'def',lab:'IND',p:[[420,214],[402,146],[396,134]]},
+   {id:'i4',k:'def',lab:'IND',p:[[268,138],[280,126]]},
+   {id:'i5',k:'def',lab:'IND',p:[[512,152],[490,104]]},
+   {id:'cr',k:'def',lab:'CR',p:[[100,98]]},
+   {id:'rb',k:'def',lab:'RB',p:[[340,232],[340,232],[340,232],[360,250]]},{id:'ca',k:'def',lab:'CA',p:[[392,470],[392,470],[392,470],[376,420]]}],
+  blocks:[[291,131,302,122,1]],
+  balls:[{p0:[50,56],c:[200,112],p1:[314,102],h0:.11,h1:2.3,apex:2.4,at:2},{p0:[330,100],p1:[412,106],h0:2.3,h1:1.9,apex:.6,at:2}],
+  zone:[214,236,332,104],
+  FP:[[.06,0],[.27,1],[.36,1],[.66,2],[.78,2],[.97,3]],
+  K:[[0,[0,30,42],[0,0,14]],[.13,[-6,30,27],[-2,0,9]],[.27,[-17,5,-6],[-1,1,10]],[.36,[-17,5,-6],[-1,1,10]],[.52,[-19,5.6,-7],[0,1.4,9]],[.66,[-12,8,-9],[1,1.2,10]],[.78,[-6,12,-9],[0,1,10]],[.97,[0,27,54],[0,0,19]]],
+  CO:[{t:'Adversário · individual · 5 marcadores',a:'i3',f:[-1,0.55]},{t:'CA · fica para o contra-ataque',a:'ca',f:[2.55,3.5]},
+   {t:'Z1 e BL · lado a lado',a:'Z1',f:[-1,.55]},{t:'Z2 e Z3 · longe, prontos para chegar',a:'Z2',f:[-1,.55]},{t:'2 P + S',a:'S',f:[-1,.55],cls:'pro'},
+   {t:'BL trava o marcador de Z1',a:'blk0',f:[.75,1.45]},{t:'Z1 · ataca o 1º pau',a:'Z1',f:[.75,1.45]},{t:'Z2 · 2º pau · Z3 · centro',a:'Z3',f:[.75,1.45]},
+   {t:'Forte · meia altura · 1º pau',a:'ball',f:[1.05,1.5],cls:'ball'},{t:'Desvio para a segunda zona',a:'ball',f:[1.5,2.0],cls:'ball'},
+   {t:'Dois toques certos · taxa menor',a:'end1',f:[2.0,2.6],cls:'ball'},
+   {t:'Bola solta · a sobra trabalha mais',a:'S',f:[2.6,3.5],cls:'pro'},{t:'Estrutura de proteção',a:'zone',f:[2.7,3.5],cls:'pro'}]},
+
+ {key:'f01',ref:'Arsenal, análise da Footure (mai/2024) · Jover sobre VAR e impedimento à L\'Équipe <span class="tag v">Footure · L\'Équipe</span>',dado:'A distância média das faltas no terço final caiu de 29,5 para 27,6 m e o cruzamento ganhou espaço sobre o chute <span class="tag v">Opta Analyst</span>',dfn:'Linha de 5, barreira de 2, 1 individual na entrada da área, 1 no rebote, 1 para o contra-ataque. Inter: 4 além da linha, 2 na bola, 1 chutador, sobra e 2 na proteção.',code:'F-01',name:'Linha que sai do impedimento',tag:'Falta · diagonal · direita',sub:'Bola entre a linha defensiva e o goleiro, de 20 a 30 m.',
+  frames:[
+   {t:'Posição inicial',d:'Os quatro atacantes começam <b>além da linha defensiva</b>, em posição de impedimento, para empurrar a defesa para trás.'},
+   {t:'Recuo',d:'Antes do toque, todos recuam para ficar atrás da linha. O tempo do recuo é o detalhe que decide: o VAR mede por centímetros.'},
+   {t:'Cobrança e ataque',d:'Bola fechada no espaço entre a linha e o goleiro. <b>Z1</b>, <b>Z2</b> e <b>Z3</b> atacam esse espaço; <b>IS</b> leva marcação ao 1º pau.'},
+   {t:'Proteção',d:'Com a falta mais longe do gol, a proteção fica mais exposta: sobra e dois atrás mais altos que no escanteio.'}],
+  items:[
+   {id:'C',k:'att',p:[[612,276]]},{id:'A',k:'att',p:[[630,294],[630,294],[604,252]]},{id:'GR',k:'gk',p:[[380,58],[380,58],[372,70]]},
+   {id:'Z1',k:'att',p:[[282,128],[298,182],[330,104]],back:1},{id:'Z2',k:'att',p:[[342,126],[358,184],[368,110]],back:1},
+   {id:'Z3',k:'att',p:[[402,128],[418,182],[408,120]],back:1},{id:'IS',k:'att',p:[[462,130],[478,182],[452,84]],back:1,decoy:1},
+   {id:'CH',k:'att',p:[[476,272],[476,272],[452,248]]},
+   {id:'S',k:'pro',p:[[420,304]]},{id:'P',k:'pro',p:[[262,342],[262,342],[262,342],[336,404]]},{id:'P2',k:'pro',p:[[524,350],[524,350],[524,350],[426,410]],lab:'P'},{id:'G',k:'att',p:[[380,1150]]},
+   {id:'d1',k:'def',lab:'LN',p:[[300,152],[300,152],[318,128]]},{id:'d2',k:'def',lab:'LN',p:[[360,152],[360,152],[366,132]]},
+   {id:'d3',k:'def',lab:'LN',p:[[420,152],[420,152],[420,138]]},{id:'d4',k:'def',lab:'LN',p:[[480,152],[480,152],[468,112]]},
+   {id:'d5',k:'def',lab:'LN',p:[[530,152],[530,152],[506,124]]},
+   {id:'b1',k:'def',lab:'BR',p:[[532,198]]},{id:'b2',k:'def',lab:'BR',p:[[548,212]]},
+   {id:'im',k:'def',lab:'IND',p:[[494,288],[494,288],[470,262]]},
+   {id:'rb',k:'def',lab:'RB',p:[[372,232],[372,232],[372,232],[380,250]]},{id:'ca',k:'def',lab:'CA',p:[[392,470],[392,470],[392,470],[376,420]]}],
+  blocks:[],
+  balls:[{p0:[602,268],c:[500,160],p1:[380,110],h0:.11,h1:1.9,apex:4.6,at:2}],
+  line:{y:152,x1:250,x2:540,until:1},
+  zone:[232,282,330,96],
+  FP:[[.2,0],[.4,1],[.5,1],[.7,2],[.8,2],[.97,3]],
+  K:[[0,[0,28,46],[0,0,15]],[.12,[10,28,34],[2,0,11]],[.24,[27,6.5,27],[-1,1,9]],[.42,[27,6.5,27],[-1,1,9]],[.53,[27,3.2,28],[2,1.4,8]],[.7,[15,6,19],[-1,1.4,8]],[.8,[12,10,26],[0,1,10]],[.97,[0,28,56],[0,0,20]]],
+  CO:[{t:'Barreira de 2 · a 9,15 m',a:'b1',f:[-1,1.4]},{t:'CA · fica para o contra-ataque',a:'ca',f:[2.55,3.5]},
+   {t:'Linha defensiva',a:'line',f:[-1,.5]},{t:'4 atacantes além da linha',a:'Z2',f:[-1,.5]},
+   {t:'Recuo termina antes do toque · VAR',a:'Z2',f:[.55,1.45]},{t:'Atrás da linha · em jogo',a:'IS',f:[.8,1.45]},
+   {t:'Fechada · entre a linha e o goleiro',a:'ball',f:[1.05,1.8],cls:'ball'},{t:'Chegar ao espaço antes do goleiro',a:'end0',f:[1.9,2.6],cls:'ball'},
+   {t:'Proteção mais alta que no escanteio',a:'zone',f:[2.6,3.5],cls:'pro'},{t:'S · segunda bola',a:'S',f:[2.75,3.5],cls:'pro'}]},
+
+ {key:'e03',ref:'Variação de surpresa; sem caso de referência único <span class="tag i">Inferência</span>',dado:'Escanteio curto: 2,8% de chute no 1º contato e 3,3% de gol na sequência <span class="tag v">Opta 2022-23</span>',dfn:'Zona compacta: 4 em zona e 1 no poste; 2 saem na curta; 1 individual, 1 no rebote, 1 para o contra-ataque. Inter: 3 prendendo a pequena área, 2 na curta, chutador, isca, sobra e 2 na proteção.',code:'E-03',name:'Curto e rasteiro',tag:'Escanteio · curto · direita',sub:'Variação de surpresa, para usar pouco.',
+  frames:[
+   {t:'Posição inicial',d:'Os três zagueiros ficam na pequena área e prendem a defesa ali. <b>A</b> perto do cobrador; <b>CH</b> fora da área.'},
+   {t:'Cobrança curta',d:'<b>C</b> toca curto para <b>A</b>, que muda o ângulo antes que um defensor chegue.'},
+   {t:'Rasteiro e chute',d:'<b>A</b> cruza rasteiro para a entrada da área; <b>CH</b> chega em corrida e finaliza de primeira.'},
+   {t:'Proteção',d:'Com três zagueiros dentro da área, a proteção depende de quem ficou fora: sobra e dois atrás.'}],
+  items:[
+   {id:'C',k:'att',p:[[718,52]]},{id:'GR',k:'gk',p:[[394,58]]},
+   {id:'A',k:'att',p:[[688,118],[652,96]]},
+   {id:'Z1',k:'att',p:[[326,82]]},{id:'Z2',k:'att',p:[[372,94]]},{id:'Z3',k:'att',p:[[440,84]]},
+   {id:'CH',k:'att',p:[[444,282],[444,282],[412,236]]},{id:'IS',k:'att',p:[[520,176],[548,150]],decoy:1},
+   {id:'S',k:'pro',p:[[300,272]]},{id:'P',k:'pro',p:[[252,328],[252,328],[252,328],[336,404]]},{id:'P2',k:'pro',p:[[530,328],[530,328],[530,328],[426,410]],lab:'P'},{id:'G',k:'att',p:[[380,1150]]},
+   {id:'z1',k:'def',lab:'ZN',p:[[310,62]]},{id:'z2',k:'def',lab:'ZN',p:[[358,70]]},{id:'z3',k:'def',lab:'ZN',p:[[454,62]]},{id:'z4',k:'def',lab:'ZN',p:[[400,106]]},
+   {id:'pt',k:'def',lab:'PT',p:[[428,50]]},
+   {id:'c1',k:'def',lab:'CR',p:[[618,134],[618,134],[634,114]]},{id:'c2',k:'def',lab:'CR',p:[[664,74],[660,82],[650,94]]},
+   {id:'im',k:'def',lab:'IND',p:[[532,190],[558,164]]},
+   {id:'rb',k:'def',lab:'RB',p:[[380,246],[380,246],[398,238]]},{id:'ca',k:'def',lab:'CA',p:[[392,470],[392,470],[392,470],[376,420]]}],
+  blocks:[],
+  balls:[{p0:[710,56],p1:[664,88],h0:.11,h1:.11,apex:0,at:1},{p0:[640,104],p1:[418,226],h0:.11,h1:.11,apex:0,at:2}],
+  zone:[216,248,346,104],
+  FP:[[.14,0],[.4,1],[.48,1],[.68,2],[.8,2],[.97,3]],
+  K:[[0,[0,28,48],[0,0,16]],[.12,[8,30,28],[5,0,9]],[.28,[40,6,19],[17,.5,5]],[.4,[40,6,19],[17,.5,5]],[.52,[-6,3.2,33],[14,.6,6]],[.68,[-2,4,30],[6,.6,16]],[.8,[2,9,36],[4,.5,14]],[1,[0,58,96],[0,0,28]]],
+  CO:[{t:'Adversário · zona compacta',a:'z4',f:[-1,0.5]},{t:'2 saem na curta · abre a entrada da área',a:'c2',f:[0.6,1.6]},{t:'RB · chega atrasado ao chute',a:'rb',f:[1.9,2.6]},
+   {t:'3 zagueiros prendem a defesa',a:'Z2',f:[-1,.5]},{t:'CH · fora da área',a:'CH',f:[-1,.5]},
+   {t:'Curta · A muda o ângulo',a:'A',f:[.3,1.3]},
+   {t:'Rasteiro · entrada da área',a:'ball',f:[1.05,1.8],cls:'ball'},{t:'CH · finaliza de primeira',a:'CH',f:[1.85,2.6]},
+   {t:'Usar pouco · 3,3% de gol na sequência · Opta',a:'end1',f:[1.95,2.6],cls:'ball'},
+   {t:'Proteção depende de quem ficou fora',a:'zone',f:[2.6,3.5],cls:'pro'}]}
+];
+/* ---------- teste com elenco: funções ocupadas por jogadores, com números do Sofascore ---------- */
+const PL={
+ AP:{h:1.77,n:'Alan Patrick',sh:'ALAN PATRICK',ae:'24%',s:'Destro · 29% dos cruzamentos certos · 8 grandes chances'},
+ MA:{h:1.93,n:'Maripán',sh:'MARIPÁN',ae:'74%',s:'193 cm · aéreo 74% (2,1 ganhos/jogo) · 11 jogos'},
+ BG:{h:1.75,n:'Bruno Gomes',sh:'BRUNO GOMES',ae:'54%',s:'175 cm · aéreo 54% (1,0/jogo) · 61% no chão'},
+ JU:{h:1.86,n:'Juninho',sh:'JUNINHO',ae:'61%',s:'186 cm · aéreo 61% (1,2/jogo) · 14 jogos'},
+ VI:{h:1.81,n:'Vitinho',sh:'VITINHO',ae:'32%',s:'181 cm · aéreo 32% (1,4/jogo) · 2 gols de fora da área'},
+ AL:{h:1.8,n:'Alerrandro',sh:'ALERRANDRO',ae:'30%',s:'180 cm · aéreo 30% (1,1/jogo) · melhor como isca'},
+ TM:{h:1.79,n:'Thiago Maia',sh:'THIAGO MAIA',ae:'54%',s:'179 cm · aéreo 54% (0,4/jogo) · 2,4 bolas recuperadas/jogo'},
+ RV:{h:1.78,n:'Villagra',sh:'VILLAGRA',ae:'59%',s:'178 cm · aéreo 59% (0,8/jogo) · 4,3 bolas recuperadas/jogo'},
+ AB:{h:1.69,n:'Bernabei',sh:'BERNABEI',ae:'41%',s:'169 cm · aéreo 41% (0,6/jogo) · 4,2 bolas recuperadas/jogo'},
+ X:{n:'A definir',s:'10º jogador de linha: opção curta',open:1}};
+const BASE={C:'AP',Z1:'MA',Z2:'BG',Z3:'JU',BL:'VI',IS:'AL',S:'TM',P:'RV',P2:'AB',A:'X',CH:'VI'};
+function rosterFor(key){const k=key.split('-')[0];const r={};for(const f in BASE)r[f]=PL[BASE[f]];return r;}
+(function(){const M=x=>760-x;
+  function mirror(p){p.items.forEach(it=>it.p=it.p.map(q=>[M(q[0]),q[1]]));
+    p.blocks=p.blocks.map(b=>[M(b[0]),b[1],M(b[2]),b[3],b[4]]);
+    p.balls.forEach(b=>{b.p0=[M(b.p0[0]),b.p0[1]];b.p1=[M(b.p1[0]),b.p1[1]];if(b.c)b.c=[M(b.c[0]),b.c[1]];});
+    p.zone=[M(p.zone[0]+p.zone[2]),p.zone[1],p.zone[2],p.zone[3]];
+    if(p.line){const a=M(p.line.x2),b=M(p.line.x1);p.line.x1=a;p.line.x2=b;}
+    p.K=p.K.map(k=>[k[0],[-k[1][0],k[1][1],k[1][2]],[-k[2][0],k[2][1],k[2][2]]]);}
+  const e01=PLAYS[0],f01=PLAYS.find(p=>p.key==='f01');
+  mirror(e01);mirror(f01);
+  e01.tag='Escanteio · esquerda · fechado';e01.sub='Cobrança fechada de destro pela esquerda.';
+  f01.tag='Falta · diagonal · esquerda';f01.sub='Destro pela esquerda: bola fechada entre a linha e o goleiro.';
+  e01.CO=[{t:'Z1 · Maripán · 74% no alto',a:'Z1',f:[-1,.55]},{t:'Z2 · Bruno Gomes · 54% no alto',a:'Z2',f:[-1,.55]},{t:'Z3 · Juninho · 61% no alto',a:'Z3',f:[-1,.55]},{t:'BL · Vitinho',a:'BL',f:[-1,.55]},
+   {t:'Bloqueio parado · sem braços',a:'blk0',f:[.75,1.45]},{t:'Alerrandro arrasta ao 1º pau',a:'IS',f:[.75,1.45]},{t:'Maripán ataca a zona do goleiro',a:'Z1',f:[.75,1.45]},
+   {t:'Alan Patrick · destro · fechada',a:'ball',f:[1.08,1.85],cls:'ball'},{t:'Fechado · 0,14 xG por chute · Opta',a:'end0',f:[1.9,2.55],cls:'ball'},
+   {t:'Thiago Maia · segunda bola',a:'S',f:[2.6,3.5],cls:'pro'},{t:'Villagra e Bernabei · contra-ataque',a:'P',f:[2.6,3.5],cls:'pro'}];
+  PLAYS.slice(1).forEach(p=>{const R=rosterFor(p.key);p.CO=p.CO.filter(c=>c.f[0]>=0);
+    ['Z1','Z2','Z3'].forEach(r=>{if(p.items.some(i=>i.id===r))p.CO.unshift({t:r+' · '+R[r].n+' · '+R[r].ae+' no alto',a:r,f:[-1,.5]});});
+    if(p.items.some(i=>i.id==='CH'))p.CO.push({t:'CH · Vitinho · 2 gols de fora da área',a:'CH',f:[1.85,2.6]});});
+  PLAYS.forEach(p=>{p.dfn=(p.dfn||'')+' Escalação de teste: ver a lista à direita.';});
+})();
+const COL={att:0xEF3A50,def:0x8C837C,gk:0xC8BFB7,pro:0x86B3CC};
+
+/* ================= cena (mesma base da página de rotinas) ================= */
+const glBox=$('#gl');let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){renderer=null}
+const ok=!!(window.THREE&&renderer);
+if(!ok){$('#fallback').style.display='grid';}
+let scene,camera,V;
+if(ok){
+glBox.prepend(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.5:2));renderer.setClearColor(0x0F0D0D,1);
+scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0F0D0D,.0034);
+camera=new THREE.PerspectiveCamera(45,1,.1,800);
+V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function dotTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(c);return t;}
+const DOT=dotTex();
+function nameTex(code,name,bg,fg,border){const c=document.createElement('canvas');c.width=640;c.height=96;const g=c.getContext('2d');
+  g.font='600 34px "IBM Plex Mono", Menlo, monospace';const w1=g.measureText(code).width;g.font='600 30px "IBM Plex Sans", Arial, sans-serif';const w2=g.measureText(name).width;
+  const w=Math.min(628,w1+w2+64),x=(640-w)/2,r=26;g.beginPath();g.moveTo(x+r,14);g.arcTo(x+w,14,x+w,82,r);g.arcTo(x+w,82,x,82,r);g.arcTo(x,82,x,14,r);g.arcTo(x,14,x+w,14,r);g.closePath();
+  g.fillStyle=bg;g.fill();if(border){g.lineWidth=4;g.strokeStyle=border;g.stroke();}
+  g.textBaseline='middle';g.fillStyle=fg;g.font='600 34px "IBM Plex Mono", Menlo, monospace';g.fillText(code,x+22,49);
+  g.globalAlpha=.88;g.font='600 30px "IBM Plex Sans", Arial, sans-serif';g.fillText(name,x+w1+42,49);
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;}
+function labelTex(txt,bg,fg,border){const c=document.createElement('canvas');c.width=160;c.height=80;const g=c.getContext('2d');
+  const w=Math.max(64,txt.length*26+28);const x=(160-w)/2;g.beginPath();const r=20;g.moveTo(x+r,10);g.arcTo(x+w,10,x+w,70,r);g.arcTo(x+w,70,x,70,r);g.arcTo(x,70,x,10,r);g.arcTo(x,10,x+w,10,r);g.closePath();
+  if(bg){g.fillStyle=bg;g.fill();}if(border){g.lineWidth=4;g.strokeStyle=border;g.stroke();}
+  g.fillStyle=fg;g.font='600 38px "IBM Plex Mono", Menlo, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,80,41);
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;}
+
+/* ---------- nuvens de pontos ---------- */
+const scanOrigin=V(0,0,52.5);
+function makePoints(pos,col,size,opacity){
+  const n=pos.length/3,idx=[...Array(n).keys()];
+  const d=i=>{const dx=pos[i*3]-scanOrigin.x,dy=pos[i*3+1],dz=pos[i*3+2]-scanOrigin.z;return dx*dx+dy*dy*2+dz*dz;};
+  const dist=idx.map(d);idx.sort((a,b)=>dist[a]-dist[b]);
+  const P=new Float32Array(n*3),C=new Float32Array(n*3);
+  idx.forEach((s,i)=>{for(let k=0;k<3;k++){P[i*3+k]=pos[s*3+k];C[i*3+k]=col[s*3+k];}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
+  const m=new THREE.PointsMaterial({size,map:DOT,vertexColors:true,transparent:true,opacity:opacity||1,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+  const o=new THREE.Points(g,m);o.userData.n=n;scene.add(o);return o;}
+const dens=small?1.45:1;
+
+// estádio esquemático: anel oval em dois anéis de arquibancada e cobertura
+const sp=[],sc=[];
+function pushC(arr,r,g,b){arr.push(r,g,b);}
+const se=(th,a,b)=>{const c=Math.cos(th),s=Math.sin(th);return[Math.sign(c)*Math.pow(Math.abs(c),.5)*a,Math.sign(s)*Math.pow(Math.abs(s),.5)*b];};
+function tier(rows,a0,b0,y0,dy,stepR){for(let r=0;r<rows;r++){const a=a0+r*stepR,b=b0+r*stepR,y=y0+r*dy;
+  const per=3.7*(a+b),n=Math.floor(per/(.6*dens));
+  for(let i=0;i<n;i++){const th=(i+Math.random()*.5)/n*Math.PI*2;const q=se(th,a,b);
+    sp.push(q[0]+(Math.random()-.5)*.2,y+(Math.random()-.5)*.15,52.5+q[1]+(Math.random()-.5)*.2);
+    const w=Math.random();if(w<.12)pushC(sc,.8,.77,.74);else{const k=.35+Math.random()*.5;pushC(sc,.86*k,.08*k,.18*k);}}}}
+tier(20,42,64,.9,.62,1.1);
+tier(17,67,89,16.5,.78,1.05);
+// cobertura: faixas claras e esparsas
+for(let r=0;r<9;r++){const a=58+r*3.6,b=80+r*3.6,y=33-r*.55;const per=3.7*(a+b),n=Math.floor(per/(1.3*dens));
+  for(let i=0;i<n;i++){const th=(i+Math.random())/n*Math.PI*2;const q=se(th,a,b);sp.push(q[0],y,52.5+q[1]);const k=.22+Math.random()*.16;pushC(sc,k,k*.96,k*.93);}}
+const stadium=makePoints(sp,sc,small?.8:.62);
+
+// gramado
+const gp=[],gc=[];const st=.7*dens;
+for(let x=-31.5;x<=31.5;x+=st)for(let z=0;z<=105;z+=st){gp.push(x+(Math.random()-.5)*.25,0,z+(Math.random()-.5)*.25);
+  const band=Math.floor(z/5.25)%2?1.35:1;const k=(.07+Math.random()*.035)*band;pushC(gc,k,k*1.02,k*.95);}
+const grass=makePoints(gp,gc,small?.34:.26);
+
+// linhas
+const lp=[],lc=[];
+function seg(x1,z1,x2,z2,y){const L=Math.hypot(x2-x1,z2-z1),n=Math.max(2,Math.floor(L/.16));for(let i=0;i<=n;i++){const t=i/n;lp.push(lerp(x1,x2,t),y||0.02,lerp(z1,z2,t));pushC(lc,.78,.74,.7);}}
+function arc(cx,cz,r,a0,a1){const n=Math.floor(Math.abs(a1-a0)*r/.16);for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);lp.push(cx+Math.cos(a)*r,.02,cz+Math.sin(a)*r);pushC(lc,.78,.74,.7);}}
+function rect(x1,z1,x2,z2){seg(x1,z1,x2,z1);seg(x2,z1,x2,z2);seg(x2,z2,x1,z2);seg(x1,z2,x1,z1);}
+rect(-31.5,0,31.5,105);seg(-31.5,52.5,31.5,52.5);arc(0,52.5,9.15,0,Math.PI*2);
+[[0,1],[105,-1]].forEach(([z0,s])=>{rect(-21.5,z0,21.5,z0+s*17.64);rect(-9.81,z0,9.81,z0+s*5.85);
+  const sz=z0+s*11.7;arc(0,sz,.18,0,Math.PI*2);const ang=Math.acos(5.94/9.7);
+  if(s>0)arc(0,sz,9.7,ang,Math.PI-ang);else arc(0,sz,9.7,Math.PI+ang,2*Math.PI-ang);
+  // trave
+  seg(-3.96,z0,-3.96,z0,0);for(let y=0;y<=2.44;y+=.08){lp.push(-3.96,y,z0);pushC(lc,.95,.92,.88);lp.push(3.96,y,z0);pushC(lc,.95,.92,.88);}
+  for(let x=-3.96;x<=3.96;x+=.08){lp.push(x,2.44,z0);pushC(lc,.95,.92,.88);}
+  for(let x=-3.96;x<=3.96;x+=.35)for(let y=0;y<=2.44;y+=.35){lp.push(x,y,z0-s*1.8+(2.44-y)*s*.25);pushC(lc,.25,.24,.23);}
+});
+arc(-31.5,0,1,0,Math.PI/2);arc(31.5,0,1,Math.PI/2,Math.PI);arc(-31.5,105,1,-Math.PI/2,0);arc(31.5,105,1,Math.PI,1.5*Math.PI);
+lp.push(0,.02,52.5);pushC(lc,1,1,1);
+const lines=makePoints(lp,lc,small?.3:.22);
+function bez(b,t){if(!b.c)return[lerp(b.q0[0],b.q1[0],t),lerp(b.q0[1],b.q1[1],t)];const u=1-t;return[u*u*b.q0[0]+2*u*t*b.qc[0]+t*t*b.q1[0],u*u*b.q0[1]+2*u*t*b.qc[1]+t*t*b.q1[1]];}
+function ballAt(b,t){const q=bez(b,t);return V(q[0],lerp(b.h0,b.h1,t)+Math.sin(Math.PI*t)*b.apex,q[1]);}
+function dotsMat(color,size,opacity){return new THREE.PointsMaterial({size,map:DOT,color,vertexColors:color===undefined,transparent:true,opacity:opacity===undefined?1:opacity,depthWrite:false,blending:THREE.AdditiveBlending});}
+
+/* ---------- silhueta em nuvem de pontos, na escala da altura ---------- */
+const H_DEF=1.83;
+function heightOf(play,it){if(it.k==='def'||it.k==='gk')return H_DEF;const R=rosterFor(play.key)[it.id];return R&&R.h?R.h:1.80;}
+function bodyCloud(H,color,dim){const P=[],C=[],col=new THREE.Color(color),rnd=Math.random;
+  const put=(x,y,z)=>{P.push(x,y,z);const k=(dim?.55:.8)+rnd()*.35;C.push(col.r*k,col.g*k,col.b*k);};
+  const sph=(cy,r,n)=>{for(let i=0;i<n;i++){const u=rnd()*2-1,t=rnd()*Math.PI*2,s=Math.sqrt(1-u*u);put(Math.cos(t)*s*r,cy+u*r,Math.sin(t)*s*r*.9);}};
+  const tube=(x1,y1,x2,y2,r1,r2,n,rz)=>{for(let i=0;i<n;i++){const t=rnd(),a=rnd()*Math.PI*2,r=lerp(r1,r2,t);put(lerp(x1,x2,t)+Math.cos(a)*r,lerp(y1,y2,t),Math.sin(a)*r*(rz||1));}};
+  sph(.935*H,.062*H,70);
+  tube(0,.86*H,0,.875*H,.028*H,.028*H,10);
+  tube(0,.53*H,0,.82*H,.11*H,.135*H,170,.55);
+  tube(0,.47*H,0,.53*H,.105*H,.11*H,30,.6);
+  [-1,1].forEach(sd=>{tube(sd*.16*H,.80*H,sd*.185*H,.47*H,.034*H,.026*H,45);
+    tube(sd*.06*H,.49*H,sd*.068*H,.05*H,.05*H,.032*H,70);
+    tube(sd*.068*H,.02*H,sd*.068*H,.05*H,.04*H,.04*H,8);});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({size:.09,map:DOT,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));}
+function buildPlay(play){
+  const root=new THREE.Group();scene.add(root);play.root=root;
+  play.actors={};play.labels=[];
+  play.items.forEach(it=>{
+    const g=new THREE.Group(),c=COL[it.k];
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.56,40),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(.42,40),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.y=.03;g.add(disc);
+    const H=heightOf(play,it);g.add(bodyCloud(H,c,it.k==='def'));g.userData.H=H;
+    if(it.k!=='def'||it.lab){const lab=it.lab||it.id;const tex=it.k==='def'?labelTex(lab,'rgba(15,13,13,.8)','#B5ABA3','#5A504B'):it.k==='att'?labelTex(lab,'#D3122C','#ffffff'):it.k==='pro'?labelTex(lab,'rgba(15,13,13,.85)','#F3EFEA','#86B3CC'):labelTex(lab,'rgba(15,13,13,.85)','#C8BFB7','#C8BFB7');
+      const R=rosterFor(play.key)[it.id];const named=R&&!R.open&&it.k!=='def';const nm=named?R.sh+' · '+R.ae:'';const tx2=named?(it.k==='att'?nameTex(lab,nm,'#D3122C','#ffffff'):nameTex(lab,nm,'rgba(15,13,13,.88)','#F3EFEA','#86B3CC')):tex;
+      const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx2,transparent:true,depthTest:false,depthWrite:false}));s.userData.named=named;if(it.k==='def'){s.scale.set(1.2,.6,1);s.position.y=H+.62;}else if(s.userData.named){s.scale.set(4,.6,1);s.position.y=H+.75;}else{s.scale.set(1.5,.75,1);s.position.y=H+.75;}s.renderOrder=10;g.add(s);play.labels.push(s);}
+    root.add(g);play.actors[it.id]={g,it};
+  });
+  if(play.pov){play.actors[play.pov].g.visible=false;play.eyeH=.93*play.actors[play.pov].g.userData.H;}
+  play.trails=[];
+  play.items.forEach(it=>{for(let k=1;k<it.p.length;k++){const a=P2(...it.p[k-1]),b=P2(...it.p[k]);const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;
+    const back=k===1&&it.back,decoy=it.decoy&&k===it.p.length-1;
+    const step=back?.55:decoy?.42:.2,n=Math.max(1,Math.floor((L-1)/step));const pos=[],col=[];const c=it.k==='def'?[.45,.42,.4]:back?[.7,.5,.48]:[.96,.6,.58];
+    for(let i=0;i<=n;i++){const t=(.5+i*step)/L;if(t>1)break;pos.push(lerp(a[0],b[0],t),.06,lerp(a[1],b[1],t));col.push(...c);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    const o=new THREE.Points(g,dotsMat(undefined,.3));g.setDrawRange(0,0);root.add(o);play.trails.push({o,n:pos.length/3,k,it});}});
+  play.blks=play.blocks.map(bk=>{const[x1,z1]=P2(bk[0],bk[1]),[x2,z2]=P2(bk[2],bk[3]);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x2-x1,z2-z1)+.6,.12,.12),new THREE.MeshBasicMaterial({color:0xF3EFEA,transparent:true,opacity:0}));
+    m.position.set((x1+x2)/2,1.1,(z1+z2)/2);m.rotation.y=-Math.atan2(z2-z1,x2-x1);root.add(m);return{m,at:bk[4]};});
+  const groups={};play.balls.forEach(b=>{b.q0=P2(...b.p0);b.q1=P2(...b.p1);if(b.c)b.qc=P2(...b.c);(groups[b.at]=groups[b.at]||[]).push(b);});
+  Object.values(groups).forEach(g=>g.forEach((b,i)=>{b.i=i;b.n=g.length;}));
+  play.balls.forEach(b=>{const N=b.apex>0?140:70,pos=[];for(let i=0;i<=N;i++){const v=ballAt(b,i/N);pos.push(v.x,v.y,v.z);}
+    b.N=N+1;b.trail=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3)),dotsMat(0xF2C14E,.22));b.trail.geometry.setDrawRange(0,0);root.add(b.trail);});
+  play.ball=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14),new THREE.MeshBasicMaterial({color:0xF2C14E}));root.add(play.ball);
+  play.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xF2C14E,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));play.glow.scale.set(1.4,1.4,1);root.add(play.glow);
+  play.shadow=new THREE.Mesh(new THREE.CircleGeometry(.28,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.55,depthWrite:false}));play.shadow.rotation.x=-Math.PI/2;root.add(play.shadow);
+  play.pulse=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xF2C14E,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));play.pulse.rotation.x=-Math.PI/2;root.add(play.pulse);
+  const [zx,zy,zw,zh]=play.zone,[zx1,zz1]=P2(zx,zy),[zx2,zz2]=P2(zx+zw,zy+zh);play.zc=V((zx1+zx2)/2,.1,(zz1+zz2)/2);
+  play.zfill=new THREE.Mesh(new THREE.PlaneGeometry(zx2-zx1,zz2-zz1),new THREE.MeshBasicMaterial({color:0x86B3CC,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+  play.zfill.rotation.x=-Math.PI/2;play.zfill.position.set(play.zc.x,.05,play.zc.z);root.add(play.zfill);
+  const zp=[],e=(x1,z1,x2,z2)=>{const L=Math.hypot(x2-x1,z2-z1),n=Math.floor(L/.35);for(let i=0;i<=n;i++)zp.push(lerp(x1,x2,i/n),.07,lerp(z1,z2,i/n));};
+  e(zx1,zz1,zx2,zz1);e(zx2,zz1,zx2,zz2);e(zx2,zz2,zx1,zz2);e(zx1,zz2,zx1,zz1);
+  play.zline=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(zp,3)),dotsMat(0x86B3CC,.3,0));root.add(play.zline);
+  if(play.line){const L=play.line,[a]=P2(L.x1,L.y),[b,z]=P2(L.x2,L.y),lp2=[];for(let x=a;x<=b;x+=.3)lp2.push(x,.06,z);
+    play.lineObj=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lp2,3)),dotsMat(0xC8BFB7,.34,1));root.add(play.lineObj);play.lineP=V(a,.1,z);}
+  play.lastBall=play.balls[play.balls.length-1];
+  // rótulos
+  root.visible=false;
+}
+function posAt(it,f){const P=it.p,k=Math.min(Math.floor(f),P.length-1);if(k>=P.length-1)return P2(...P[P.length-1]);const t=ease(clamp(f-k));const a=P2(...P[k]),b=P2(...P[k+1]);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];}
+function frameOf(play,q){const FP=play.FP;if(q<=FP[0][0])return 0;for(let i=0;i<FP.length-1;i++){const a=FP[i],b=FP[i+1];if(q<=b[0])return lerp(a[1],b[1],clamp((q-a[0])/(b[0]-a[0])));}return 3;}
+PLAYS.forEach(buildPlay);
+const ring=new THREE.Mesh(new THREE.RingGeometry(.75,.95,48),new THREE.MeshBasicMaterial({color:0x73C28E,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));
+ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
+const CLIPS={
+ e01:[['BL',1,'Clipe 1 · positivo: Vitinho parado na frente do goleiro, sem usar os braços.'],['Z1',1,'Clipe 2 · positivo: Maripán chega à zona do goleiro no tempo da bola.'],['S',0,'Clipe 3 · corretivo: a sobra precisa estar na meia-lua antes da cobrança.']],
+ e02:[['BL',1,'Clipe 1 · positivo: Vitinho trava o marcador de Maripán.'],['Z1',1,'Clipe 2 · positivo: Maripán ataca o 1º pau à frente de quem guarda o poste.'],['Z3',0,'Clipe 3 · corretivo: Juninho precisa chegar ao centro no tempo do desvio.']],
+ f01:[['Z2',1,'Clipe 1 · positivo: Bruno Gomes termina o recuo antes do toque.'],['IS',1,'Clipe 2 · positivo: Alerrandro leva a marcação ao 1º pau.'],['Z1',0,'Clipe 3 · corretivo: sair cedo deixa o atacante em impedimento.']],
+ e03:[['A',1,'Clipe 1 · positivo: a curta muda o ângulo antes da pressão.'],['CH',1,'Clipe 2 · positivo: Vitinho chega em corrida e finaliza de primeira.'],['P',0,'Clipe 3 · corretivo: a proteção fecha o meio antes do cruzamento.']]};
+const MODE={video:'Vídeo · clipes de exemplo',folga:'Folga · sem bola parada',unidades:'Unidades · cobrador e goleiro',camadas:'Camadas',oposicao:'Oposição ativa',walk:'Walk-through · sem bola aérea',jogo:'Jogo · velocidade real'};
+const segEls=[...document.querySelectorAll('#pseg i')];
+let ss=null,playing=true,speed=1,last=performance.now(),orbit=0;
+const camP=V(0,60,98),camL=V(0,0,30);
+function visFn(mode){return it=>{
+ if(mode==='unidades')return it.id==='C'||it.k==='gk';
+ if(mode==='camadas'){if(layer===1)return it.id==='C'||it.k==='gk';if(layer===2)return it.k!=='def';return true;}
+ if(mode==='walk')return it.k!=='def';
+ return true;};}
+startDay=function(){const x=week[dayIdx];const mode=x.type;
+ let list=[A];if(mode==='unidades'||mode==='oposicao'||mode==='walk')list=A===B?[A]:[A,B];
+ ss={mode,list,li:0,D:mode==='walk'?22:11};setPlay();
+ document.getElementById('mode').textContent=mode==='camadas'?'Camada '+layer+' de 3':MODE[mode];};
+function setPlay(){Object.assign(ss,{play:ss.list[ss.li],q:0,hold:0,heads:0,ct:0,lastI:-1,done:new Set()});
+ PLAYS.forEach(p=>p.root.visible=false);ring.visible=false;
+ const p=ss.play;ss.vis=visFn(ss.mode);
+ ss.oneBall=ss.mode==='unidades'||(ss.mode==='camadas'&&layer===1);
+ ss.count=ss.mode==='oposicao'||ss.mode==='jogo'||(ss.mode==='camadas'&&layer>=2);
+ const fz=p.FP.find(e=>e[1]===2);ss.qF=fz?fz[0]:.62;
+ if(ss.mode!=='folga')p.root.visible=true;
+ renderRoster(p,p.items.filter(ss.vis).map(i=>i.id));
+ document.getElementById('pbrk').textContent=ss.mode==='folga'?'Folga':p.code+' · '+p.tag;
+ document.getElementById('pname').textContent=ss.mode==='folga'?'Recuperação':p.name;}
+function upd(play,q){const f=frameOf(play,clamp(q,0,1)),vis=ss.vis;
+ Object.values(play.actors).forEach(({g,it})=>{const p=posAt(it,f);g.position.set(p[0],0,p[1]);g.visible=vis(it);g.scale.setScalar(1);});
+ play.trails.forEach(t=>{const r=ease(clamp(f-(t.k-1)));t.o.visible=vis(t.it);t.o.geometry.setDrawRange(0,Math.floor(t.n*r));});
+ const noBlk=ss.mode==='unidades'||(ss.mode==='camadas'&&layer===1);
+ play.blks.forEach(b=>b.m.material.opacity=noBlk?0:clamp((f-(b.at-.3))/.3));
+ const showBall=ss.mode!=='walk';let bp=null,lastB=play.lastBall;
+ play.balls.forEach((b,bi)=>{const allowed=showBall&&(!ss.oneBall||bi===0);const seg=clamp(f-(b.at-1));const t=clamp(seg*b.n-b.i);
+  b.trail.visible=allowed;b.trail.geometry.setDrawRange(0,allowed?Math.floor(b.N*t):0);
+  if(allowed&&t>0){bp=ballAt(b,t);lastB=b;}
+  if(allowed&&ss.count&&t>=1&&b.h1>1.4&&!ss.done.has(b)){ss.done.add(b);ss.heads++;}});
+ if(!bp)bp=ballAt(play.balls[0],0);
+ play.ball.position.copy(bp);play.glow.position.copy(bp);play.shadow.position.set(bp.x,.03,bp.z);
+ play.ball.visible=play.glow.visible=play.shadow.visible=showBall;play.shadow.material.opacity=.55*clamp(1-bp.y/9);
+ const ref=ss.oneBall?play.balls[0]:play.lastBall,end=ballAt(ref,1),pt=clamp((f-1.95)/.5);
+ play.pulse.position.set(end.x,.06,end.z);play.pulse.scale.setScalar(.3+pt*2.4);play.pulse.material.opacity=showBall&&pt>0&&pt<1?(1-pt)*.9:0;
+ const zo=noBlk?0:clamp(f-2);play.zfill.material.opacity=.08*zo;play.zline.material.opacity=zo;
+ if(play.lineObj){play.lineObj.visible=ss.mode!=='unidades';play.lineObj.material.opacity=f<=play.line.until?1:1-.75*clamp(f-play.line.until);}
+ const wp=V(0,0,0);play.labels.forEach(l=>{l.getWorldPosition(wp);l.material.opacity=l.userData.named?clamp((wp.distanceTo(camera.position)-9)/6):clamp((wp.distanceTo(camera.position)-4)/5);});
+ return f;}
+function camPlay(play,q){const K=play.K;let i=0;while(i<K.length-2&&q>K[i+1][0])i++;const a=K[i],b=K[i+1];let t=clamp((q-a[0])/((b[0]-a[0])||1));t=reduce?(t<.5?0:1):smooth(t);
+ return [V(...a[1]).lerp(V(...b[1]),t),V(...a[2]).lerp(V(...b[2]),t)];}
+function tick(dt){
+ const pcap=document.getElementById('pcap'),pstep=document.getElementById('pstep');
+ let tp,tl;
+ if(ss.mode==='folga'){orbit+=dt*.06;tp=V(Math.sin(orbit)*120,70,52.5+Math.cos(orbit)*120);tl=V(0,0,45);
+  pstep.innerHTML='— <span>/ —</span> · Sem atividade';pcap.textContent='Dia de folga ou regenerativo. Nenhuma atividade de bola parada.';segEls.forEach(s=>s.style.transform='scaleX(0)');
+  document.getElementById('cntN').textContent='0';}
+ else{
+  const p=ss.play;
+  if(playing){if(ss.q<.97)ss.q=Math.min(.97,ss.q+dt*speed/ss.D);
+   else{ss.hold+=dt*speed;if(ss.hold>1.4){ss.li=(ss.li+1)%ss.list.length;setPlay();return;}}}
+  let q=ss.q;
+  if(ss.mode==='video'){if(q>=ss.qF){q=ss.qF;if(playing)ss.ct+=dt*speed;if(ss.ct>9.6){setPlay();return;}}}
+  const f=upd(p,q);
+  [tp,tl]=camPlay(p,q);
+  if(camMode==='aer'){tp=V(0,36,28);tl=V(0,0,9);}else if(camMode==='gol'){tp=V(0,5.5,-11);tl=V(0,1,12);}
+  const i=Math.max(0,Math.min(3,Math.ceil(f-.05)));
+  segEls.forEach((s,k)=>s.style.transform='scaleX('+(k===0?clamp(q/p.FP[0][0]):clamp(f-(k-1))).toFixed(3)+')');
+  if(ss.mode==='video'&&q>=ss.qF){const cl=(CLIPS[p.key]||CLIPS.e01)[Math.floor(ss.ct/3.2)%3];const a=p.actors[cl[0]];
+   if(a){ring.visible=true;ring.position.set(a.g.position.x,.07,a.g.position.z);ring.material.color.setHex(cl[1]?0x73C28E:0xE6B64C);ring.scale.setScalar(1+.12*Math.sin(performance.now()/160));}
+   pstep.innerHTML='Vídeo <span>/ segunda</span> · '+(cl[1]?'positivo':'corretivo');pcap.textContent=cl[2];}
+  else{ring.visible=false;
+   if(i!==ss.lastI){ss.lastI=i;pstep.innerHTML='0'+(i+1)+' <span>/ 04</span> · '+p.frames[i].t;
+    pcap.innerHTML=ss.mode==='unidades'?'Só o cobrador e o goleiro: a bola precisa cair na zona-alvo da '+p.code+'. Registrar acerto por zona.':
+     ss.mode==='walk'?'Ensaio: '+p.frames[i].d+' <b>Bola lançada à mão; sem cabeceio forte.</b>':
+     (ss.mode==='camadas'&&layer===1)?'Camada 1: só o cobrador. A bola precisa cair na zona-alvo antes de entrarem os outros.':p.frames[i].d;}}
+  document.getElementById('cntN').textContent=ss.heads;}
+ const k=1-Math.exp(-dt*(camMode==='rot'?6:3));camP.lerp(tp,k);camL.lerp(tl,k);
+}
+function resize(){const w=glBox.clientWidth,h=glBox.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?66:(w<760?54:45);camera.updateProjectionMatrix();}
+const ro=new ResizeObserver(resize);ro.observe(glBox);
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(ss)tick(dt);camera.position.copy(camP);camera.lookAt(camL);renderer.render(scene,camera);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Pausar':'Rodar';};
+document.getElementById('restart').onclick=()=>{if(ss){ss.li=0;setPlay();}playing=true;document.getElementById('play').textContent='Pausar';};
+document.getElementById('speed').onchange=e=>speed=+e.target.value;
+
+}
+
+
+/* ================= interface ================= */
+const ROUT=ok?PLAYS:[];
+const byKey=k=>PLAYS.find(p=>p.key===k);
+let A=null,B=null;
+function fillSel(){const o=PLAYS.map(p=>'<option value="'+p.key+'">'+p.code+' · '+p.name+'</option>').join('');$('#rA').innerHTML=o;$('#rB').innerHTML=o;$('#rA').value='e01';$('#rB').value='e02';A=byKey('e01');B=byKey('e02');}
+const tcol={video:'var(--fg-3)',folga:'var(--line-2)',unidades:'var(--pro)',camadas:'var(--red-hi)',oposicao:'var(--red-hi)',walk:'var(--pro)',jogo:'var(--fg)'};
+function renderDays(){$('#days').innerHTML=week.map((x,i)=>'<button class="day" data-i="'+i+'" aria-pressed="'+(i===dayIdx)+'"><b>'+x.d+'</b><span>'+x.md+'</span><i style="background:'+tcol[x.type]+'"></i></button>').join('');}
+function renderCard(){const x=week[dayIdx];
+ $('#card').innerHTML='<p class="brk">'+x.d+' · '+x.md+'</p><h2>'+x.title(A,B)+'</h2><p class="obj">'+x.obj(A,B)+'</p>'+
+ '<div class="facts"><div>Duração<b>'+x.dur+'</b></div><div>Cabeceios de alta força<b>'+(x.cab?'até '+x.cab+' por zagueiro-alvo':'nenhum')+'</b></div><div>Grupo<b>'+x.grupo+'</b></div><div>Formato<b>'+x.fmt+'</b></div></div>'+
+ '<ol>'+x.steps(A,B).map(s=>'<li>'+s+'</li>').join('')+'</ol><p class="src"><span class="tag i">Proposta deste estudo</span> '+x.src+'</p>';
+ $('#layers').style.display=x.type==='camadas'?'flex':'none';}
+function renderAnalysis(){const two=week===W2;const s=k=>week.reduce((a,x)=>a+x[k],0);const tc=s('col'),tu=s('uni'),th=s('cab');
+ const rule=week.every(x=>!/D\+1|D-1/.test(x.md)||x.cab===0);
+ $('#anBrk').textContent=two?'Análise · semana com dois jogos':'Análise · semana com um jogo';
+ $('#anQ').innerHTML=two?'Um dia de contato aéreo. <em>O resto é manutenção.</em>':'Instalar na quinta, <em>testar na sexta.</em>';
+ $('#anLead').textContent=two?'Com jogos na quarta e no domingo, a sexta é o único dia que comporta contato aéreo real. Rotinas novas ficam para a pré-temporada e as semanas livres.':'Semana completa: a rotina é montada em camadas na quinta e testada com oposição na sexta, dentro do teto semanal de cabeceio dos zagueiros-alvo (Maripán, Bruno Gomes e Juninho na escalação de teste).';
+ $('#kpis').innerHTML=[[tc+' min','coletivo na semana',two?'inclui lembretes de 2 jogos':'referência Georgson: ~40','ok'],[tu+' min','em unidades e individual',tu>=50?'perto dos ~60 de referência':'abaixo dos ~60 de referência',tu>=50?'ok':'warn'],
+  [th,'cabeceios de alta força por zagueiro-alvo',th<=10?'dentro do teto de 10':'acima do teto','ok'],[rule?'Sim':'Não','véspera e dia seguinte sem cabeceio',rule?'regra escocesa respeitada':'revisar',rule?'ok':'warn']]
+  .map(k=>'<div class="kpi"><b>'+k[0]+'</b><p>'+k[1]+'</p><em class="'+k[3]+'">'+k[2]+'</em></div>').join('');
+ const mx=Math.max(...week.map(x=>x.col+x.uni+x.vid),30);
+ $('#rows').innerHTML=week.map((x,i)=>{const t=x.col+x.uni+x.vid;return '<div class="row'+(i===dayIdx?' sel':'')+'" data-i="'+i+'"><div class="d"><b>'+x.d+'</b><span>'+x.md+'</span></div><div><div class="sbar" style="width:'+Math.max(t/mx*100,2)+'%">'+
+  (x.col?'<i style="width:'+x.col/t*100+'%;background:var(--red)"></i>':'')+(x.uni?'<i style="width:'+x.uni/t*100+'%;background:var(--pro)"></i>':'')+(x.vid?'<i style="width:'+x.vid/t*100+'%;background:var(--fg-3)"></i>':'')+
+  '</div><div class="m">'+(t?t+' min · ':'')+x.title(A,B)+'</div></div><div class="heads">'+'<i></i>'.repeat(x.cab)+'<small>'+x.cab+' cab.</small></div></div>';}).join('');}
+function renderRoster(play,visIds){if(!play)return;const R=rosterFor(play.key);const order=['C','Z1','Z2','Z3','BL','IS','CH','A','S','P','P2'].filter(k=>play.items.some(i=>i.id===k));
+ $('#rtitle').textContent='Escalação · '+play.code;
+ $('#roster').innerHTML=order.map(k=>{const r=R[k];const v=parseInt(r.ae||'0');const off=visIds&&!visIds.includes(k);return '<li'+(off?' class="off"':'')+'><span class="ch2'+(k[0]==='S'||k[0]==='P'?' pro':'')+'">'+(k==='P2'?'P':k)+'</span><div><b'+(r.open?' class="open"':'')+'>'+r.n+'</b><span class="d">'+r.s+'</span></div><span class="ae'+(v>=60?' hi':'')+'">'+(r.ae||'—')+'</span></li>';}).join('');}
+
+
+function selectDay(i){dayIdx=i;renderDays();renderCard();renderAnalysis();startDay();}
+$('#days').addEventListener('click',e=>{const b=e.target.closest('.day');if(b)selectDay(+b.dataset.i);});
+$('#rows').addEventListener('click',e=>{const r=e.target.closest('.row');if(r){selectDay(+r.dataset.i);$('.stage').scrollIntoView({behavior:'smooth',block:'center'});}});
+function setWeek(two){week=two?W2:W1;$('#w1').setAttribute('aria-pressed',!two);$('#w2').setAttribute('aria-pressed',two);selectDay(two?4:3);}
+$('#w1').onclick=()=>setWeek(false);$('#w2').onclick=()=>setWeek(true);
+$('#rA').onchange=e=>{A=byKey(e.target.value);selectDay(dayIdx);};$('#rB').onchange=e=>{B=byKey(e.target.value);selectDay(dayIdx);};
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{layer=+b.dataset.layer;document.querySelectorAll('[data-layer]').forEach(x=>x.setAttribute('aria-pressed',x===b));startDay();});
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{camMode=b.dataset.cam;document.querySelectorAll('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('select'))return;if(e.key==='ArrowRight')selectDay((dayIdx+1)%7);if(e.key==='ArrowLeft')selectDay((dayIdx+6)%7);});
+
+if(ok){fillSel();}else{const st={code:'E-01',name:'Cortina no goleiro'},st2={code:'E-02',name:'Desvio no 1º pau'};A=st;B=st2;}
+renderDays();renderCard();renderAnalysis();startDay();
+})();
+</script>
+</body>
+</html>
