@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Bola Parada · Preparação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Parte 3 do estudo: como se prepara. Mesma linguagem das partes 1 e 2 (preto, vermelho Inter, bola amarela, proteção azul).
+   Ferramenta de trabalho: ficha do adversário que desenha a defesa e sugere rotinas do repertório; banco de rotinas com rodízio de 7–8 jogos. */
+:root{color-scheme:dark;
+  --ink:#0F0D0D;--ink-2:#171414;--line:#2E2828;--line-2:#3D3535;--fg:#F3EFEA;--fg-2:#C8BFB7;--fg-3:#968D85;
+  --red:#D3122C;--red-hi:#EF3A50;--ball:#F2C14E;--pro:#86B3CC;--ok:#73C28E;--warn:#E6B64C;
+  --display:'Archivo','Arial Narrow',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:760px){:root{--gl:max(40px,env(safe-area-inset-left,0px));--gr:max(40px,env(safe-area-inset-right,0px))}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,select,input{font:inherit;color:inherit}
+.brk{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);margin:0}
+.brk::before{content:"[ ";color:var(--red-hi)}.brk::after{content:" ]";color:var(--red-hi)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid;white-space:nowrap;vertical-align:2px}
+.tag.v{color:var(--ok);border-color:rgba(115,194,142,.45);background:rgba(115,194,142,.08)}
+.tag.i{color:var(--warn);border-color:rgba(230,182,76,.45);background:rgba(230,182,76,.08)}
+.wrap{padding:0 var(--gr) 0 var(--gl);max-width:1320px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:10;background:rgba(15,13,13,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.hud-in{height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--gr) 0 var(--gl)}
+.brand{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:18px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.brand span{color:var(--red-hi)}.brand .d3{color:var(--fg-3)}@media (max-width:620px){.brand .d3{display:none}}
+.nav{display:flex;gap:6px}
+.nav a{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-2);text-decoration:none;border:1px solid var(--line-2);border-radius:999px;padding:8px 11px;white-space:nowrap}
+.nav a[aria-current]{border-color:var(--red);color:var(--fg)}
+.nav a:hover{color:var(--fg);border-color:var(--fg-3)}
+@media (max-width:420px){.nav a{padding:7px 8px;letter-spacing:.04em}}
+.head{padding-top:28px;padding-bottom:6px}
+.giant{font-family:var(--display);font-weight:800;font-stretch:75%;text-transform:uppercase;line-height:.84;letter-spacing:-.012em;font-size:clamp(40px,6vw,78px);margin:12px 0 0}
+.giant em{font-style:normal;color:var(--red-hi)}
+.lede{max-width:66ch;color:var(--fg-2);font-size:15.5px;line-height:1.55;margin:14px 0 0}
+</style>
+<div class="hud"><div class="hud-in"><span class="brand">Bola <span>parada</span><span class="d3"> · preparação</span></span>
+ <nav class="nav" aria-label="Partes do estudo"><a href="./">1 · Rotinas</a><a href="semana.html">2 · Semana</a><a href="preparacao.html" aria-current="page">3 · Preparação</a></nav></div></div>
+
+<header class="wrap head">
+  <p class="brk">SC Internacional · GT Futebol · Parte 3 · ferramenta de trabalho</p>
+  <h1 class="giant">Do adversário <em>à rotina</em></h1>
+  <p class="lede">As jogadas não saem da cabeça a cada semana. Elas vêm de um repertório, são escolhidas pela fraqueza de cada defesa e entram em rodízio. Esta página transforma isso em duas ferramentas: a ficha do adversário e o banco de rotinas do Inter.</p>
+</header>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+@media (max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+.step{border:1px solid var(--line-2);border-radius:14px;padding:16px 18px;background:var(--ink-2);display:grid;gap:8px;align-content:start;position:relative}
+.step .n{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:44px;line-height:.8;color:var(--red-hi)}
+.step h3{margin:0;font-family:var(--display);font-stretch:80%;font-weight:800;font-size:21px;text-transform:uppercase;line-height:1}
+.step p{margin:0;font-size:14px;color:var(--fg-2);line-height:1.5}
+.step .q{font-size:13px;color:var(--fg);border-left:2px solid var(--red);padding-left:10px}
+</style>
+<section class="wrap">
+  <div class="flow">
+    <div class="step"><span class="n">1</span><h3>Repertório</h3><p>Um banco de rotinas montado ao longo do tempo: vídeo de outros times, outros esportes e o próprio histórico.</p><p class="q">O agente de Jover conta que ele chegou ao primeiro encontro com mil escanteios estudados. <span class="tag i">Relato · fonte fraca</span></p></div>
+    <div class="step"><span class="n">2</span><h3>Adversário</h3><p>Antes de cada jogo, estudar como o rival defende: zona ou individual, quem guarda os postes, o goleiro, a segunda bola.</p><p class="q">“Tenta identificar fraquezas na forma como os times defendem.” Dean Smith sobre Jover. <span class="tag v">Verificado · Guardian</span></p></div>
+    <div class="step"><span class="n">3</span><h3>Escolha</h3><p>Cruzar a fraqueza com o repertório: contra marcação individual, criar confrontos favoráveis; contra zona, sobrecarregar o segundo poste.</p><p class="q">Padrão do Arsenal descrito pela FourFourTwo. <span class="tag v">Verificado · FourFourTwo</span></p></div>
+    <div class="step"><span class="n">4</span><h3>Rodízio</h3><p>Uma rotina usada volta só depois de 7 a 8 jogos, conforme a frequência com que se enfrenta o mesmo adversário. Registrar o resultado de cada uso.</p><p class="q">Jover à L’Équipe, 2024. <span class="tag v">Verificado · estudo do projeto</span></p></div>
+  </div>
+</section>
+
+<style>
+.sec{padding-top:44px}
+.bigq{font-family:var(--display);font-stretch:80%;font-weight:750;font-size:clamp(30px,4.2vw,54px);line-height:.98;max-width:20ch;margin:12px 0 6px}
+.bigq em{font-style:normal;color:var(--red-hi)}
+.sub{color:var(--fg-2);max-width:70ch;line-height:1.5;margin:6px 0 18px;font-size:15px}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}
+@media (max-width:900px){.ficha{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line-2);border-radius:16px;padding:18px 20px;background:var(--ink-2)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.form label{display:grid;gap:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+.form label.w{grid-column:1/-1}
+.form select,.form input{background:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;min-height:44px;font-family:var(--body);font-size:16px;letter-spacing:0;text-transform:none;color:var(--fg)}
+.form select:focus-visible,.form input:focus-visible,.btn:focus-visible{outline:2px solid var(--ball);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:10px 15px;min-height:44px;cursor:pointer;font-weight:600;font-size:13.5px}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.fig{position:relative;min-height:300px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(120% 100% at 50% 0%,#1b1717,#0f0d0d)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c);vertical-align:-1px}
+.recs{display:grid;gap:8px;margin-top:14px}
+.rec{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:start;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;background:var(--ink)}
+.rec .c{font-family:var(--mono);font-size:12px;font-weight:600;background:var(--red);color:#fff;border-radius:12px;text-align:center;padding:4px 0}
+.rec.lo .c{background:transparent;border:1px solid var(--line-2);color:var(--fg-2)}
+.rec b{display:block;font-size:14.5px}.rec p{margin:3px 0 0;font-size:13px;color:var(--fg-2);line-height:1.45}
+.rec .s{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:26px;line-height:1;color:var(--ball)}
+.rec.lo .s{color:var(--fg-3)}
+.rec .rest{display:block;font-family:var(--mono);font-size:10px;color:var(--warn);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.note{font-size:12.5px;color:var(--fg-3);line-height:1.5;margin:12px 0 0}
+</style>
+<section class="wrap sec" id="ficha">
+  <p class="brk">Ferramenta 1 · ficha do adversário</p>
+  <p class="bigq">Como ele <em>defende escanteio?</em></p>
+  <p class="sub">Preencha a partir dos últimos 8 a 10 escanteios defensivos do rival, em vídeo. O Sofascore não traz esses dados: é trabalho de análise. A defesa aparece desenhada e o repertório do Inter é ordenado para esse adversário.</p>
+  <div class="ficha">
+    <div class="card">
+      <form class="form" id="f" onsubmit="return false">
+        <label class="w">Adversário<input id="adv" type="text" placeholder="Ex.: Grêmio" autocomplete="off"></label>
+        <label>Marcação<select id="marc"><option value="mista">Mista</option><option value="zona">Por zona</option><option value="ind">Individual</option></select></label>
+        <label>Jogadores em zona<select id="nz"></select></label>
+        <label>Marcadores individuais<select id="ni"></select></label>
+        <label>Postes guardados<select id="post"><option value="1">Só o 1º</option><option value="0">Nenhum</option><option value="2">Os dois</option></select></label>
+        <label>Goleiro no cruzamento<select id="gk"><option value="sai">Sai para cortar</option><option value="fica">Fica na linha</option></select></label>
+        <label>Defensor na cobrança curta<select id="curta"><option value="1">Sim</option><option value="0">Não</option></select></label>
+        <label>Ficam para o contra-ataque<select id="ca"><option value="1">1</option><option value="0">0</option><option value="2">2</option></select></label>
+        <label>Segunda bola (rebote)<select id="rb"><option value="1">Tem um jogador</option><option value="0">Ninguém</option></select></label>
+        <label class="w">A arbitragem tem punido bloqueio?<select id="arb"><option value="?">Não sabemos</option><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+        <label class="w">Jogo atual (nº na temporada)<input id="jogo" type="number" min="1" max="80" value="1" inputmode="numeric"></label>
+      </form>
+      <div class="btns"><button class="btn p" id="copy" type="button">Copiar ficha</button><button class="btn" id="reset" type="button">Limpar</button></div>
+      <p class="note" id="copyMsg">Os campos ficam salvos só neste navegador.</p>
+    </div>
+    <div class="card">
+      <div class="fig" id="pitch"><svg id="svg" role="img" aria-label="Desenho da defesa do adversário no escanteio"></svg></div>
+      <div class="legend"><span style="--c:#8C837C">Em zona</span><span style="--c:#C8BFB7">Individual</span><span style="--c:#73C28E">Goleiro</span><span style="--c:#86B3CC">Rebote e contra-ataque</span><span style="--c:#F2C14E">Fraqueza provável</span></div>
+      <div class="recs" id="recs"></div>
+      <p class="note">Ordem sugerida pela lógica dos benchmarks, não por dado medido. A decisão é da comissão. <span class="tag i">Inferência</span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);text-align:left;font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line-2)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td b{display:block}td small{color:var(--fg-2);font-size:12.5px;line-height:1.4;display:block;margin-top:2px}
+td input,td select{background:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;min-height:42px;width:100%;max-width:120px;font-size:16px}
+.st{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.st.ok{color:var(--ok)}.st.w{color:var(--warn)}
+.code{font-family:var(--mono);font-size:12px;font-weight:600;background:var(--red);color:#fff;border-radius:10px;padding:3px 8px;white-space:nowrap}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);padding-top:3px}td input,td select{max-width:none}}
+.rule{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--fg-2)}
+.rule select{background:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;min-height:42px;font-size:16px}
+</style>
+<section class="wrap sec" id="banco">
+  <p class="brk">Ferramenta 2 · banco de rotinas do Inter</p>
+  <p class="bigq">Usou, <em>descansa.</em></p>
+  <p class="sub">Cada rotina do repertório com a defesa contra a qual funciona, o último jogo em que foi usada e o que aconteceu. O status segue a regra de rodízio e alimenta a ordem da ficha acima.</p>
+  <div class="card">
+    <div class="rule">Rodízio: uma rotina volta depois de <select id="gap"><option value="7">7 jogos</option><option value="8" selected>8 jogos</option></select> · contado a partir do jogo atual da ficha.</div>
+    <table class="stack"><thead><tr><th>Rotina</th><th>Funciona contra</th><th>Último uso (jogo nº)</th><th>Resultado</th><th>Status</th></tr></thead><tbody id="bank"></tbody></table>
+    <p class="note">Repertório = as rotinas da Parte 1. Para crescer, cada nova rotina entra aqui com a mesma ficha. Dados salvos só neste navegador; use “Copiar ficha” para levar adiante.</p>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.grid3 div{border:1px solid var(--line-2);border-radius:14px;padding:16px 18px;background:var(--ink-2);font-size:14px;color:var(--fg-2);line-height:1.5}
+.grid3 b{display:block;color:var(--fg);font-size:15.5px;margin-bottom:6px}
+.foot{font-size:12.5px;color:var(--fg-3);border-top:1px solid var(--line);margin-top:24px;padding:14px 0 30px;line-height:1.5}
+.foot a{color:var(--fg-2)}
+</style>
+<section class="wrap sec">
+  <p class="brk">Leitura crítica</p>
+  <p class="bigq">O que a ferramenta <em>não resolve</em></p>
+  <div class="grid3" style="margin-top:16px">
+    <div><b>Precisa de analista</b>A ficha só vale se alguém assistir e marcar os escanteios de cada rival. Sem tempo reservado de análise, ela vira palpite.</div>
+    <div><b>Bloqueio e arbitragem</b>Parte do repertório depende de bloqueio. A Parte 1 registra que o Arsenal ficou 7 rodadas sem gol de escanteio em 2026-27 quando a arbitragem passou a punir. Como a arbitragem brasileira interpreta isso ainda é lacuna. <span class="tag i">Lacuna</span></div>
+    <div><b>Repertório pequeno</b>Mil jogadas são resultado de anos. Começar com quatro a seis por situação, cada uma com variação, é o realista.</div>
+    <div><b>O rival também estuda</b>Quanto mais o Brasileirão analisar bola parada, mais curta a vida útil de cada rotina. O rodízio existe por isso.</div>
+  </div>
+  <p class="foot">Parte 3 do estudo de bola parada. Fontes: Guardian/Irish Times (Dean Smith sobre Jover); FourFourTwo e Premier League (padrões contra zona e individual); L’Équipe 2024 (rodízio de 7–8 jogos); ESPN, nov/2025 (troca de ideias com a NFL). Pesos e regras de sugestão são proposta deste estudo. <a href="./">‹ Parte 1 · Rotinas</a> · <a href="semana.html">Parte 2 · Semana ›</a></p>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROT=[
+ {k:'e01',code:'E-01',name:'Cortina no goleiro',contra:'Mista ou zona; goleiro que sai para cortar',sit:'esc'},
+ {k:'e02',code:'E-02',name:'Desvio no 1º pau',contra:'Individual; plano B quando a arbitragem pune bloqueio',sit:'esc'},
+ {k:'e03',code:'E-03',name:'Curto e rasteiro',contra:'Zona compacta, sem defensor na curta',sit:'esc'},
+ {k:'f01',code:'F-01',name:'Linha que sai do impedimento',contra:'Falta lateral contra linha defensiva alta',sit:'falta'}];
+const KEY='sci-bp-prep-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const F=['adv','marc','nz','ni','post','gk','curta','ca','rb','arb','jogo'];
+$('#nz').innerHTML=[0,1,2,3,4,5,6].map(n=>'<option'+(n===3?' selected':'')+'>'+n+'</option>').join('');
+$('#ni').innerHTML=[0,1,2,3,4,5,6,7].map(n=>'<option'+(n===4?' selected':'')+'>'+n+'</option>').join('');
+F.forEach(id=>{if(S.f&&S.f[id]!=null)$('#'+id).value=S.f[id];});
+if(S.gap)$('#gap').value=S.gap;
+S.bank=S.bank||{};
+const val=id=>$('#'+id).value;
+
+function rest(k){const u=S.bank[k]&&S.bank[k].u;if(!u)return 0;const j=+val('jogo')||1,g=+val('gap');return Math.max(0,g-(j-u));}
+
+function score(){const m=val('marc'),nz=+val('nz'),ni=+val('ni'),post=val('post'),gk=val('gk'),curta=val('curta'),arb=val('arb'),rb=val('rb');
+ const out=[];
+ {let s=2,w=[];if(gk==='sai'){s+=2;w.push('o goleiro sai para cortar: a cortina tira o caminho dele')}if(m!=='ind'){s+=1;w.push('zona ou mista deixa a área do goleiro com pouca gente acompanhando')}
+  if(arb==='sim'){s-=3;w.push('arbitragem punindo bloqueio: risco de falta de ataque')}else if(arb==='?'){s-=1;w.push('confirmar como o árbitro tem apitado bloqueio')}out.push({...ROT[0],s,w});}
+ {let s=2,w=[];if(m==='ind'||ni>=4){s+=2;w.push('muitos individuais: o bloqueio no marcador do Z1 abre o 1º pau')}if(post!=='2'){s+=1;w.push(post==='0'?'nenhum poste guardado: o desvio no 1º pau chega fácil':'só o 1º poste guardado: atacar à frente dele')}
+  if(arb==='sim'){s+=2;w.push('plano B natural quando o bloqueio no goleiro é punido')}out.push({...ROT[1],s,w});}
+ {let s=1,w=[];if(m==='zona'&&nz>=4){s+=2;w.push('zona compacta presa na pequena área: a entrada da área fica livre')}if(curta==='0'){s+=2;w.push('ninguém na curta: o segundo homem recebe sem pressão')}
+  if(rb==='0'){s+=1;w.push('ninguém no rebote: o chute de primeira chega limpo')}else w.push('há um jogador no rebote: o chute precisa sair rápido');out.push({...ROT[2],s,w});}
+ const hint=m==='ind'?'Contra individual: criar confrontos em que o marcador mais baixo fique com o alvo.':m==='zona'?'Contra zona: sobrecarregar o segundo poste, onde a zona costuma ter menos gente.':'Contra mista: atacar o espaço entre quem marca por zona e quem acompanha.';
+ return {list:out.map(r=>({...r,r:rest(r.k)})).sort((a,b)=>((a.r?1:0)-(b.r?1:0))||b.s-a.s),hint};}
+
+function draw(){const svg=$('#svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const m=val('marc'),nz=+val('nz'),ni=+val('ni'),post=val('post'),gk=val('gk'),curta=val('curta'),ca=+val('ca'),rb=val('rb');
+ const pad=16,gw=W-pad*2,sx=x=>pad+gw*(x/100),sy=y=>18+(H-36)*(y/100);
+ const box='<rect x="'+sx(18)+'" y="'+sy(4)+'" width="'+(sx(82)-sx(18))+'" height="'+(sy(62)-sy(4))+'" fill="none" stroke="#3D3535"/>'+
+  '<rect x="'+sx(37)+'" y="'+sy(4)+'" width="'+(sx(63)-sx(37))+'" height="'+(sy(22)-sy(4))+'" fill="none" stroke="#3D3535"/>'+
+  '<line x1="'+sx(2)+'" y1="'+sy(4)+'" x2="'+sx(98)+'" y2="'+sy(4)+'" stroke="#968D85"/><rect x="'+sx(45)+'" y="'+(sy(4)-6)+'" width="'+(sx(55)-sx(45))+'" height="6" fill="#C8BFB7"/>'+
+  '<path d="M'+sx(65)+' '+sy(62)+' A '+(gw*.15)+' '+(gw*.15)+' 0 0 1 '+sx(35)+' '+sy(62)+'" fill="none" stroke="#3D3535"/>';
+ const dot=(x,y,c,l)=>'<circle cx="'+sx(x)+'" cy="'+sy(y)+'" r="8" fill="'+c+'" fill-opacity=".9"/>'+(l?'<text x="'+sx(x)+'" y="'+(sy(y)-12)+'" fill="#C8BFB7" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">'+l+'</text>':'');
+ let s=box;
+ const zx=[38,44,50,56,62,47,53].slice(0,nz);zx.forEach((x,i)=>s+=dot(x,i<5?20:28,'#8C837C',i===0?'ZN':''));
+ const ix=[30,40,50,60,70,35,65].slice(0,ni);ix.forEach((x,i)=>s+=dot(x,i<5?40:50,'#C8BFB7',i===0?'IND':''));
+ if(post!=='0')s+=dot(43,8,'#8C837C','PT');if(post==='2')s+=dot(57,8,'#8C837C','PT');
+ s+=dot(gk==='sai'?50:50,gk==='sai'?13:7,'#73C28E','GR');
+ if(curta==='1')s+=dot(88,12,'#C8BFB7','CR');
+ if(rb==='1')s+=dot(50,70,'#86B3CC','RB');
+ for(let i=0;i<ca;i++)s+=dot(40+i*20,92,'#86B3CC',i===0?'CA':'');
+ s+='<circle cx="'+sx(97)+'" cy="'+sy(5)+'" r="5" fill="#F2C14E"/>';
+ let wk=[];if(post==='0'||post==='1')wk.push([62,10,post==='0'?'1º e 2º pau livres':'2º pau livre']);if(nz<=2&&m!=='ind')wk.push([50,16,'pequena área vazia']);
+ if(m==='zona'&&nz>=4)wk.push([50,58,'entrada da área']);if(curta==='0')wk.push([86,22,'curta livre']);if(gk==='sai'&&m!=='ind')wk.push([47,12,'caminho do goleiro']);if(m==='ind'&&ni>=5)wk.push([62,34,'confronto favorável']);
+ wk.slice(0,3).forEach(w=>{s+='<circle cx="'+sx(w[0])+'" cy="'+sy(w[1])+'" r="22" fill="#F2C14E" fill-opacity=".12" stroke="#F2C14E" stroke-dasharray="3 3"/><text x="'+sx(w[0])+'" y="'+(sy(w[1])+34)+'" fill="#F2C14E" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">'+w[2]+'</text>';});
+ svg.innerHTML=s;}
+const ro=new ResizeObserver(draw);ro.observe($('#svg'));
+
+function renderRecs(){const {list,hint}=score();
+ $('#recs').innerHTML='<p class="note" style="margin:0;color:var(--fg)">'+esc(hint)+' <span class="tag v">Padrão Arsenal · FourFourTwo</span></p>'+list.map((r,i)=>'<div class="rec'+(r.r||i>0?' lo':'')+'"><span class="c">'+r.code+'</span><div><b>'+esc(r.name)+'</b><p>'+r.w.map(esc).join('; ')+'.</p>'+(r.r?'<span class="rest">Em descanso · volta em '+r.r+' jogo'+(r.r>1?'s':'')+'</span>':'')+'</div><span class="s">'+Math.max(0,r.s)+'</span></div>').join('');}
+function renderBank(){const j=+val('jogo')||1;
+ $('#bank').innerHTML=ROT.map(r=>{const b=S.bank[r.k]||{};const re=rest(r.k);return '<tr><td><span class="code">'+r.code+'</span><b style="margin-top:6px">'+esc(r.name)+'</b></td><td><small>'+esc(r.contra)+'</small></td>'+
+  '<td><input type="number" min="1" max="80" inputmode="numeric" data-k="'+r.k+'" data-f="u" value="'+(b.u||'')+'" placeholder="—" aria-label="Último uso de '+r.code+'"></td>'+
+  '<td><select data-k="'+r.k+'" data-f="res" aria-label="Resultado de '+r.code+'"><option value="">—</option>'+['Gol','Finalização','Posse mantida','Perdida','Contra-ataque sofrido'].map(o=>'<option'+(b.res===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td>'+
+  '<td><span class="st '+(re?'w':'ok')+'">'+(b.u?(re?'Descanso · '+re+' jogo'+(re>1?'s':''):'Disponível'):'Não usada')+'</span></td></tr>';}).join('');}
+function all(){S.f={};F.forEach(id=>S.f[id]=val(id));S.gap=val('gap');save();draw();renderRecs();renderBank();}
+$('#f').addEventListener('input',all);$('#gap').addEventListener('change',all);
+$('#bank').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;S.bank[t.dataset.k]=S.bank[t.dataset.k]||{};S.bank[t.dataset.k][t.dataset.f]=t.dataset.f==='u'?(+t.value||null):t.value;all();});
+$('#reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={bank:{}};$('#f').reset();$('#nz').value='3';$('#ni').value='4';$('#jogo').value='1';all();};
+$('#copy').onclick=async()=>{const {list}=score();const L=['Ficha de bola parada · '+(val('adv')||'adversário')+' · jogo '+val('jogo'),
+  'Marcação: '+$('#marc').selectedOptions[0].text+' · '+val('nz')+' em zona · '+val('ni')+' individuais','Postes: '+$('#post').selectedOptions[0].text+' · Goleiro: '+$('#gk').selectedOptions[0].text,
+  'Curta: '+$('#curta').selectedOptions[0].text+' · Rebote: '+$('#rb').selectedOptions[0].text+' · Contra-ataque: '+val('ca'),'Arbitragem pune bloqueio: '+$('#arb').selectedOptions[0].text,
+  'Ordem sugerida: '+list.map(r=>r.code+(r.r?' (descanso)':'')).join(' > '),'Proposta baseada em benchmarks; validar com a comissão.'];
+ try{await navigator.clipboard.writeText(L.join('\n'));$('#copyMsg').textContent='Ficha copiada.';}catch(e){$('#copyMsg').textContent='Não foi possível copiar neste navegador.';}};
+all();
+}
+</script>
+</body>
+</html>
