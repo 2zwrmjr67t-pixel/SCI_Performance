@@ -158,7 +158,42 @@ td input,td select{background:var(--ink);border:1px solid var(--line-2);border-r
   <div class="card">
     <div class="rule">Rodízio sugerido: uma rotina volta depois de <select id="gap"><option value="7">7 jogos</option><option value="8" selected>8 jogos</option></select> (referência de 7 a 8, ajustável) · contado a partir do jogo atual da ficha. É uma sugestão de espera, não uma proibição: a comissão decide, conforme o rival e a frequência do confronto.</div>
     <table class="stack"><thead><tr><th>Rotina</th><th>Funciona contra</th><th>Último uso (jogo nº)</th><th>Resultado</th><th>Status</th></tr></thead><tbody id="bank"></tbody></table>
-    <p class="note">Repertório = as rotinas da Parte 1. Para crescer, cada nova rotina entra aqui com a mesma ficha. Dados salvos só neste navegador; use “Copiar ficha” para levar adiante.</p>
+    <p class="note">Repertório = as rotinas da Parte 1. As jogadas do catálogo abaixo ainda não entram no rodízio: só passam para cá depois de validadas pela análise técnica e ensaiadas. Dados salvos só neste navegador; use “Copiar ficha” para levar adiante.</p>
+  </div>
+</section>
+
+<style>
+.aviso{border:1px solid rgba(242,193,78,.5);background:rgba(242,193,78,.07);border-radius:14px;padding:14px 18px;font-size:13.5px;line-height:1.5;color:var(--fg-2);margin:0 0 16px}
+.aviso b{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{background:var(--ink);border:1px solid var(--line-2);color:var(--fg-2);border-radius:999px;padding:8px 14px;min-height:40px;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.cat{display:grid;gap:10px}
+.play{border:1px solid var(--line-2);border-radius:14px;background:var(--ink-2)}
+.play>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.play>summary::-webkit-details-marker{display:none}
+.play>summary .code{flex:none;margin-top:2px}.play>summary>span:nth-child(2){flex:1;min-width:0}.play>summary .grau{flex:none;font-size:9px;padding:3px 7px}
+.play>summary b{display:block;font-size:15px}
+.play>summary small{display:block;color:var(--fg-3);font-size:12.5px;margin-top:3px;line-height:1.4}
+.play .body{padding:0 16px 16px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55;color:var(--fg-2)}
+.play dl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:8px 14px;margin:14px 0 0}
+.play dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);padding-top:3px}
+.play dd{margin:0}
+.play dd.nd{color:var(--fg-3);font-style:italic}
+.grau{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:999px;padding:3px 9px;white-space:nowrap;color:var(--warn);border-color:rgba(242,193,78,.45)}
+.play .btns{margin-top:14px}
+@media(max-width:700px){.play dl{grid-template-columns:1fr}.play dt{padding-top:8px}}
+</style>
+<section class="wrap sec" id="catalogo">
+  <p class="brk">Ferramenta 3 · catálogo de jogadas com lastro</p>
+  <p class="bigq">Cada jogada com <em>quem fala o quê.</em></p>
+  <p class="sub">Jogadas de escanteio descritas por analistas públicos, com posições, movimentos e bloqueios. Registramos o que a fonte diz e o que ela deixa em aberto; nada é preenchido por dedução. Entram funções, não nomes do elenco do Inter.</p>
+  <p class="aviso"><b>Análise preliminar nossa, a validar pela análise técnica.</b> Este catálogo organiza o que foi dito em fontes externas. Escolher, adaptar ou descartar uma jogada é decisão da comissão técnica, que também responde pela segurança da execução e pela leitura da arbitragem. Hoje estamos enriquecendo o material, não prescrevendo.</p>
+  <div class="card">
+    <p class="note" style="margin:0 0 12px"><b style="color:var(--fg)">Grau B</b>: descrita por uma fonte, ainda não conferida por nós no vídeo. Sobe para <b style="color:var(--fg)">Grau A</b> quando a conferência no vídeo confirmar o lance. Sem fonte que descreva, a jogada não entra.</p>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar jogadas"></div>
+    <div class="cat" id="cat"></div>
+    <p class="note" id="catMsg">Fontes: duas análises públicas em vídeo, listadas no rodapé. Uma fonte por jogada: nenhuma foi cruzada com segunda fonte independente.</p>
   </div>
 </section>
 
@@ -175,10 +210,10 @@ td input,td select{background:var(--ink);border:1px solid var(--line-2);border-r
   <div class="grid3" style="margin-top:16px">
     <div><b>Precisa de analista</b>A ficha só vale se alguém assistir e marcar os escanteios de cada rival. Sem tempo reservado de análise, ela vira palpite.</div>
     <div><b>Bloqueio e arbitragem</b>Parte do repertório depende de bloqueio. A Parte 1 registra que o Arsenal ficou 7 rodadas sem gol de escanteio em 2026-27 quando a arbitragem passou a punir. Como a arbitragem brasileira interpreta isso ainda é lacuna. <span class="tag i">Lacuna</span></div>
-    <div><b>Repertório pequeno</b>Mil jogadas são resultado de anos. Começar com quatro a seis por situação, cada uma com variação, é o realista. Poucas rotinas-mãe, variando o detalhe, é também o que defendem Santos e Gagnon. <span class="tag" style="color:var(--pro);border-color:rgba(134,179,204,.45)">Fala direta · V28; V26</span></div>
+    <div><b>Repertório pequeno</b>O catálogo traz 13 jogadas de fontes públicas, todas em Grau B e sem validação técnica. Mil jogadas são resultado de anos. Começar com quatro a seis por situação, cada uma com variação, é o realista. Poucas rotinas-mãe, variando o detalhe, é também o que defendem Santos e Gagnon. <span class="tag" style="color:var(--pro);border-color:rgba(134,179,204,.45)">Fala direta · V28; V26</span></div>
     <div><b>O rival também estuda</b>Quanto mais o Brasileirão analisar bola parada, mais curta a vida útil de cada rotina. O rodízio existe por isso.</div>
   </div>
-  <p class="foot">Parte 3 do estudo de bola parada. Fontes: Guardian/Irish Times (Dean Smith sobre Jover); FourFourTwo e Premier League (padrões contra zona e individual); L’Équipe 2024 (rodízio de 7–8 jogos); ESPN, nov/2025 (troca de ideias com a NFL). Pesos e regras de sugestão são proposta deste estudo. <a href="./">‹ Parte 1 · Rotinas</a> · <a href="semana.html">Parte 2 · Semana ›</a></p>
+  <p class="foot">Parte 3 do estudo de bola parada. Fontes: Guardian/Irish Times (Dean Smith sobre Jover); FourFourTwo e Premier League (padrões contra zona e individual); L’Équipe 2024 (rodízio de 7–8 jogos); ESPN, nov/2025 (troca de ideias com a NFL). Catálogo: duas análises em vídeo (Top 10 de gols de escanteio da Premier League 24/25, vídeo nxcHp75kIBk; PSG de Luis Enrique, vídeo bpESRXWa18o), canais a confirmar. Pesos e regras de sugestão são proposta deste estudo. <a href="./">‹ Parte 1 · Rotinas</a> · <a href="semana.html">Parte 2 · Semana ›</a></p>
 </section>
 
 <script>
@@ -254,6 +289,81 @@ $('#copy').onclick=async()=>{const {list}=score();const L=['Ficha de bola parada
   'Ordem sugerida: '+list.map(r=>r.code+(r.r?' (aguardar)':'')).join(' > '),'Proposta baseada em benchmarks; validar com a comissão.'];
  try{await navigator.clipboard.writeText(L.join('\n'));$('#copyMsg').textContent='Ficha copiada.';}catch(e){$('#copyMsg').textContent='Não foi possível copiar neste navegador.';}};
 all();
+const SRC={t10:'Top 10 de gols de escanteio, Premier League 24/25 (analista em vídeo)',psg:'Análise de bola parada do PSG de Luis Enrique (analista em vídeo)'};
+const ND='não descrito';
+const CAT=[
+{id:'C-01',n:'Curto 2v1 com infiltrado livre no 2º pau',src:'t10',tg:['curto','bloqueio','2º pau'],
+ pos:'2v1 no flanco da cobrança; 3 altos na marca do pênalti contra 3 defensores; um atacante livre na trave distante.',
+ mov:'Passe rápido a quem corre ao 1º pau; um atacante bloqueia um marcador; os 3 da marca do pênalti arrancam ao gol e arrastam a marcação, abrindo o espaço da pequena área.',
+ cob:'Curta e rápida.',fin:'O atacante livre do 2º pau, de primeira, após passe de primeira do receptor.',s2:ND},
+{id:'C-02',n:'Tela de altos e corrida oculta ao 1º pau',src:'t10',tg:['bloqueio','1º pau'],
+ pos:'4 atacantes dentro da área em marcação individual; o finalizador escondido atrás dos três altos.',
+ mov:'Os 3 altos bloqueiam a visão dos marcadores e formam a tela; um deles bloqueia um adversário com a mão; o escondido corre até o 1º pau, livre.',
+ cob:ND,fin:'O jogador que corre por trás da tela.',s2:ND,nota:'Bloqueio com a mão tende a ser punido. Ponto para a comissão avaliar com a arbitragem.'},
+{id:'C-03',n:'Atrair ao 1º pau e atacar o espaço vazio do 2º, com goleiro bloqueado',src:'t10',tg:['bloqueio','2º pau','goleiro'],
+ pos:'Maioria dos atacantes na trave distante; um zagueiro parado na marca do pênalti; 3 atacantes diante do goleiro.',
+ mov:'Na cobrança, o grupo do 2º pau corre ao 1º e arrasta a defesa; o zagueiro ataca o espaço que sobrou; os 3 bloqueiam a saída e a visão do goleiro.',
+ cob:ND,fin:'O zagueiro da marca do pênalti, de cabeça.',s2:ND},
+{id:'C-04',n:'Trenzinho em curva por trás do goleiro',src:'t10',tg:['bloqueio','1º pau','goleiro'],
+ pos:'Fila indiana na borda da área, começando do lado do 2º pau.',
+ mov:'Corridas em curva do 2º para o 1º pau, passando por trás do goleiro; um bloqueio deliberado no goleiro tira a saída dele.',
+ cob:'Cruzamento ao 1º pau.',fin:'Quem chega ao 1º pau; o defensor adversário não alcança a bola.',s2:ND},
+{id:'C-05',n:'Corrida invertida e entrega na borda da área',src:'t10',tg:['borda da área','despiste'],
+ pos:'Um zagueiro na borda da área, fora do aglomerado.',
+ mov:'Ele corre para trás, contra o instinto do marcador; a entrega vai à borda da área, longe do gol; a linha defensiva sobe por reflexo e deixa 2 atacantes livres dentro da área.',
+ cob:'Passe à borda da área.',fin:'Um dos livres chuta; a bola desvia num defensor e entra.',s2:'Chute no rebote com desvio (a jogada terminou em gol contra).'},
+{id:'C-06',n:'Empurrão, desvio no 1º pau e finalizador livre no 2º',src:'t10',tg:['1º pau','2º pau','desvio'],
+ pos:'Grupo na zona central da grande área.',
+ mov:'O atacante empurra de leve o marcador e corre ao 1º pau; desvia a bola cruzando o gol; no 2º pau o marcador perde a referência do finalizador.',
+ cob:'Cobrança sem tipo descrito; o atacante chega primeiro ao 1º pau.',fin:'O jogador livre no 2º pau.',s2:ND,nota:'A fonte nomeia o finalizador de forma ambígua; mantido como função.'},
+{id:'C-07',n:'Parede no 1º pau e corrida da marca do pênalti',src:'t10',tg:['bloqueio','1º pau'],
+ pos:'1º pau lotado, formando uma "parede de corpos"; o atacante forte no jogo aéreo na marca do pênalti.',
+ mov:'Ele vence o marcador na corrida ao 1º pau; os do 1º pau bloqueiam os defensores; um defensor recua dois passos e abre o espaço final.',
+ cob:ND,fin:'O atacante que veio da marca do pênalti.',s2:ND,nota:'Parte do espaço aberto veio de um recuo do defensor; não é efeito garantido da jogada.'},
+{id:'C-08',n:'Atacar a zona de rebote na borda da área',src:'t10',tg:['borda da área','segunda bola'],
+ pos:'Aglomeração na marca do pênalti; um jogador sozinho na zona de rebote, na borda da área.',
+ mov:'Pouca movimentação descrita: a bola é jogada direto nele, no tempo certo.',
+ cob:'Passe direto à borda da área.',fin:'O jogador isolado na borda, de primeira.',s2:'É a própria jogada: o chute na zona de rebote, onde nenhum defensor cobria.'},
+{id:'C-09',n:'Curto com troca de lugar: do 1º pau ao cobrador, 2º pau ataca o vazio',src:'psg',tg:['curto','1º pau','2º pau'],
+ pos:'Base do PSG: 2 no 2º pau, 1 no 1º, 3 na marca do pênalti, 3 fora da área para segunda bola.',
+ mov:'O jogador do 1º pau se aproxima do cobrador (curto); ao desocupar a zona, um do 2º pau ataca o espaço aberto.',
+ cob:'Curta, com aproximação.',fin:'Não vinculado a um jogador na fonte; a fonte cita um forte no jogo aéreo, sem ligá-lo a esta rotina.',s2:'3 jogadores fora da área, na base.'},
+{id:'C-10',n:'Despiste ao 1º pau e entrega direta ao 2º, para o jogador da segunda bola',src:'psg',tg:['despiste','2º pau','segunda bola'],
+ pos:'Jogadores no 2º pau; jogadores de segunda bola fora da área.',
+ mov:'Os do 2º pau fazem corridas de despiste ao 1º pau.',
+ cob:'Passe direto à zona do 2º pau.',fin:'O jogador responsável pela segunda bola, que ataca a entrega de primeira.',s2:'Quem finaliza é o próprio jogador de segunda bola.'},
+{id:'C-11',n:'Desvio de cabeça do 1º para o 2º pau',src:'psg',tg:['1º pau','desvio','2º pau'],
+ pos:'Um jogador no 1º pau.',
+ mov:'Ele ataca o espaço e tenta desviar de cabeça para a zona do 2º pau.',
+ cob:ND,fin:ND,s2:ND},
+{id:'C-12',n:'Curto no flanco e cruzamento ao 2º pau com ajuste de passos',src:'psg',tg:['curto','2º pau'],
+ pos:'Um jogador no 1º pau; atacantes no 2º pau.',
+ mov:'O jogador do 1º pau cai ao flanco e combina com 2 ou 3 companheiros; os do 2º pau dão passos curtos de ajuste para atacar o cruzamento.',
+ cob:'Curta e depois cruzamento ao 2º pau. A fonte diz que quase sempre a entrega final vai ao 2º pau.',fin:'Os atacantes posicionados no 2º pau.',s2:ND},
+{id:'C-13',n:'Cobrança rápida contra defesa parada',src:'psg',tg:['rápida'],
+ pos:'Adversários parados, sem olhar a bola; atacantes já dentro da área.',
+ mov:'Reinício imediato; os atacantes reajustam de imediato para atacar o 2º pau.',
+ cob:'Rápida.',fin:ND,s2:ND,nota:'Depende de a defesa estar desatenta; a fonte não descreve a geometria.'}
+];
+const TAGS=['todas','curto','bloqueio','1º pau','2º pau','goleiro','despiste','borda da área'];
+let ftag='todas';
+function renderCat(){
+ $('#chips').innerHTML=TAGS.map(t=>'<button type="button" class="chip" data-t="'+esc(t)+'" aria-pressed="'+(t===ftag)+'">'+esc(t)+'</button>').join('');
+ const L=CAT.filter(c=>ftag==='todas'||c.tg.indexOf(ftag)>-1);
+ const dd=(v)=>'<dd'+(v===ND?' class="nd"':'')+'>'+esc(v)+'</dd>';
+ $('#cat').innerHTML=L.map(c=>'<details class="play"><summary><span class="code">'+c.id+'</span><span><b>'+esc(c.n)+'</b><small>'+esc(SRC[c.src])+' · '+c.tg.map(esc).join(' · ')+'</small></span><span class="grau" style="margin-left:auto">Grau B</span></summary><div class="body"><dl>'+
+  '<dt>Quem diz</dt><dd>'+esc(SRC[c.src])+'. Uma fonte só. <span class="tag v">Verificado — transcrição da fonte</span></dd>'+
+  '<dt>Posições</dt>'+dd(c.pos)+'<dt>Movimentos e bloqueios</dt>'+dd(c.mov)+'<dt>Cobrança</dt>'+dd(c.cob)+'<dt>Quem finaliza</dt>'+dd(c.fin)+'<dt>Segunda bola</dt>'+dd(c.s2)+
+  (c.nota?'<dt>Atenção</dt><dd>'+esc(c.nota)+'</dd>':'')+
+  '<dt>Contra qual defesa</dt><dd class="nd">Não confirmado: a fonte não relaciona a jogada a um tipo de defesa. <span class="tag i">Lacuna</span></dd>'+
+  '<dt>Validação</dt><dd>Pendente: conferência no vídeo (sobe a Grau A) e análise técnica da comissão.</dd></dl>'+
+  '<div class="btns"><button class="btn" type="button" data-copy="'+c.id+'">Copiar ficha da jogada</button></div></div></details>').join('')||'<p class="note">Nenhuma jogada neste filtro.</p>';
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;ftag=b.dataset.t;renderCat();});
+$('#cat').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const c=CAT.find(x=>x.id===b.dataset.copy);if(!c)return;
+ const T=[c.id+' · '+c.n,'Fonte: '+SRC[c.src]+' (uma fonte; Grau B, não conferida no vídeo)','Posições: '+c.pos,'Movimentos e bloqueios: '+c.mov,'Cobrança: '+c.cob,'Quem finaliza: '+c.fin,'Segunda bola: '+c.s2,(c.nota?'Atenção: '+c.nota:''),'Análise preliminar a validar pela análise técnica da comissão.'].filter(Boolean);
+ try{await navigator.clipboard.writeText(T.join('\n'));$('#catMsg').textContent='Ficha de '+c.id+' copiada.';}catch(err){$('#catMsg').textContent='Não foi possível copiar neste navegador.';}});
+renderCat();
 }
 </script>
 </body>
