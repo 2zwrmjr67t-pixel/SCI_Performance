@@ -107,7 +107,7 @@ button,select,input{font:inherit;color:inherit}
 <section class="wrap sec" id="ficha">
   <p class="brk">Ferramenta 1 · ficha do adversário</p>
   <p class="bigq">Como ele <em>defende escanteio?</em></p>
-  <p class="sub">Preencha a partir dos últimos 8 a 10 escanteios defensivos do rival, em vídeo. O Sofascore não traz esses dados: é trabalho de análise. A defesa aparece desenhada e o repertório do Inter é ordenado para esse adversário.</p>
+  <p class="sub">Preencha a partir dos últimos 8 a 10 escanteios defensivos do rival, em vídeo. A ficha cabe em uma página: linha, bloqueadores, rebote, quem sobra livre e o pé do cobrador <span class="tag" style="color:var(--pro);border-color:rgba(134,179,204,.45)">Fala direta · V21 Rodrigo Caio</span>. O Sofascore não traz esses dados: é trabalho de análise. A defesa aparece desenhada e o repertório do Inter é ordenado para esse adversário.</p>
   <div class="ficha">
     <div class="card">
       <form class="form" id="f" onsubmit="return false">
@@ -120,6 +120,9 @@ button,select,input{font:inherit;color:inherit}
         <label>Defensor na cobrança curta<select id="curta"><option value="1">Sim</option><option value="0">Não</option></select></label>
         <label>Ficam para o contra-ataque<select id="ca"><option value="1">1</option><option value="0">0</option><option value="2">2</option></select></label>
         <label>Segunda bola (rebote)<select id="rb"><option value="1">Tem um jogador</option><option value="0">Ninguém</option></select></label>
+        <label>Bloqueadores do rival<select id="blq"><option value="0">Nenhum</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+        <label>Pé e trajetória<select id="pe"><option value="?">A definir</option><option value="fechada">Fechada, para o gol</option><option value="aberta">Aberta, saindo do gol</option></select></label>
+        <label class="w">Quem tende a sobrar livre<input id="livre" type="text" placeholder="Ex.: o zagueiro que vem de trás" autocomplete="off"></label>
         <label class="w">A arbitragem tem punido bloqueio?<select id="arb"><option value="?">Não sabemos</option><option value="nao">Não</option><option value="sim">Sim</option></select></label>
         <label class="w">Jogo atual (nº na temporada)<input id="jogo" type="number" min="1" max="80" value="1" inputmode="numeric"></label>
       </form>
@@ -172,7 +175,7 @@ td input,td select{background:var(--ink);border:1px solid var(--line-2);border-r
   <div class="grid3" style="margin-top:16px">
     <div><b>Precisa de analista</b>A ficha só vale se alguém assistir e marcar os escanteios de cada rival. Sem tempo reservado de análise, ela vira palpite.</div>
     <div><b>Bloqueio e arbitragem</b>Parte do repertório depende de bloqueio. A Parte 1 registra que o Arsenal ficou 7 rodadas sem gol de escanteio em 2026-27 quando a arbitragem passou a punir. Como a arbitragem brasileira interpreta isso ainda é lacuna. <span class="tag i">Lacuna</span></div>
-    <div><b>Repertório pequeno</b>Mil jogadas são resultado de anos. Começar com quatro a seis por situação, cada uma com variação, é o realista.</div>
+    <div><b>Repertório pequeno</b>Mil jogadas são resultado de anos. Começar com quatro a seis por situação, cada uma com variação, é o realista. Poucas rotinas-mãe, variando o detalhe, é também o que defendem Santos e Gagnon. <span class="tag" style="color:var(--pro);border-color:rgba(134,179,204,.45)">Fala direta · V28; V26</span></div>
     <div><b>O rival também estuda</b>Quanto mais o Brasileirão analisar bola parada, mais curta a vida útil de cada rotina. O rodízio existe por isso.</div>
   </div>
   <p class="foot">Parte 3 do estudo de bola parada. Fontes: Guardian/Irish Times (Dean Smith sobre Jover); FourFourTwo e Premier League (padrões contra zona e individual); L’Équipe 2024 (rodízio de 7–8 jogos); ESPN, nov/2025 (troca de ideias com a NFL). Pesos e regras de sugestão são proposta deste estudo. <a href="./">‹ Parte 1 · Rotinas</a> · <a href="semana.html">Parte 2 · Semana ›</a></p>
@@ -190,7 +193,7 @@ const ROT=[
 const KEY='sci-bp-prep-v1';
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const F=['adv','marc','nz','ni','post','gk','curta','ca','rb','arb','jogo'];
+const F=['adv','marc','nz','ni','post','gk','curta','ca','rb','blq','pe','livre','arb','jogo'];
 $('#nz').innerHTML=[0,1,2,3,4,5,6].map(n=>'<option'+(n===3?' selected':'')+'>'+n+'</option>').join('');
 $('#ni').innerHTML=[0,1,2,3,4,5,6,7].map(n=>'<option'+(n===4?' selected':'')+'>'+n+'</option>').join('');
 F.forEach(id=>{if(S.f&&S.f[id]!=null)$('#'+id).value=S.f[id];});
@@ -247,7 +250,7 @@ $('#bank').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return
 $('#reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={bank:{}};$('#f').reset();$('#nz').value='3';$('#ni').value='4';$('#jogo').value='1';all();};
 $('#copy').onclick=async()=>{const {list}=score();const L=['Ficha de bola parada · '+(val('adv')||'adversário')+' · jogo '+val('jogo'),
   'Marcação: '+$('#marc').selectedOptions[0].text+' · '+val('nz')+' em zona · '+val('ni')+' individuais','Postes: '+$('#post').selectedOptions[0].text+' · Goleiro: '+$('#gk').selectedOptions[0].text,
-  'Curta: '+$('#curta').selectedOptions[0].text+' · Rebote: '+$('#rb').selectedOptions[0].text+' · Contra-ataque: '+val('ca'),'Arbitragem pune bloqueio: '+$('#arb').selectedOptions[0].text,
+  'Curta: '+$('#curta').selectedOptions[0].text+' · Rebote: '+$('#rb').selectedOptions[0].text+' · Contra-ataque: '+val('ca'),'Bloqueadores do rival: '+val('blq')+' · Sobra livre: '+(val('livre')||'—')+' · Trajetória: '+$('#pe').selectedOptions[0].text,'Arbitragem pune bloqueio: '+$('#arb').selectedOptions[0].text,
   'Ordem sugerida: '+list.map(r=>r.code+(r.r?' (descanso)':'')).join(' > '),'Proposta baseada em benchmarks; validar com a comissão.'];
  try{await navigator.clipboard.writeText(L.join('\n'));$('#copyMsg').textContent='Ficha copiada.';}catch(e){$('#copyMsg').textContent='Não foi possível copiar neste navegador.';}};
 all();
