@@ -123,7 +123,7 @@ button,select,input{font:inherit;color:inherit}
         <label>Bloqueadores do rival<select id="blq"><option value="0">Nenhum</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
         <label>Pé e trajetória<select id="pe"><option value="?">A definir</option><option value="fechada">Fechada, para o gol</option><option value="aberta">Aberta, saindo do gol</option></select></label>
         <label class="w">Quem tende a sobrar livre<input id="livre" type="text" placeholder="Ex.: o zagueiro que vem de trás" autocomplete="off"></label>
-        <label class="w">A arbitragem tem punido bloqueio?<select id="arb"><option value="?">Não sabemos</option><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+        <label class="w">A arbitragem tem punido bloqueio?<select id="arb"><option value="?">Não confirmado</option><option value="nao">Não</option><option value="sim">Sim</option></select></label>
         <label class="w">Jogo atual (nº na temporada)<input id="jogo" type="number" min="1" max="80" value="1" inputmode="numeric"></label>
       </form>
       <div class="btns"><button class="btn p" id="copy" type="button">Copiar ficha</button><button class="btn" id="reset" type="button">Limpar</button></div>
@@ -156,7 +156,7 @@ td input,td select{background:var(--ink);border:1px solid var(--line-2);border-r
   <p class="bigq">Usou, <em>descansa.</em></p>
   <p class="sub">Cada rotina do repertório com a defesa contra a qual funciona, o último jogo em que foi usada e o que aconteceu. O status segue a regra de rodízio e alimenta a ordem da ficha acima.</p>
   <div class="card">
-    <div class="rule">Rodízio: uma rotina volta depois de <select id="gap"><option value="7">7 jogos</option><option value="8" selected>8 jogos</option></select> · contado a partir do jogo atual da ficha.</div>
+    <div class="rule">Rodízio sugerido: uma rotina volta depois de <select id="gap"><option value="7">7 jogos</option><option value="8" selected>8 jogos</option></select> (referência de 7 a 8, ajustável) · contado a partir do jogo atual da ficha. É uma sugestão de espera, não uma proibição: a comissão decide, conforme o rival e a frequência do confronto.</div>
     <table class="stack"><thead><tr><th>Rotina</th><th>Funciona contra</th><th>Último uso (jogo nº)</th><th>Resultado</th><th>Status</th></tr></thead><tbody id="bank"></tbody></table>
     <p class="note">Repertório = as rotinas da Parte 1. Para crescer, cada nova rotina entra aqui com a mesma ficha. Dados salvos só neste navegador; use “Copiar ficha” para levar adiante.</p>
   </div>
@@ -243,7 +243,7 @@ function renderBank(){const j=+val('jogo')||1;
  $('#bank').innerHTML=ROT.map(r=>{const b=S.bank[r.k]||{};const re=rest(r.k);return '<tr><td><span class="code">'+r.code+'</span><b style="margin-top:6px">'+esc(r.name)+'</b></td><td><small>'+esc(r.contra)+'</small></td>'+
   '<td><input type="number" min="1" max="80" inputmode="numeric" data-k="'+r.k+'" data-f="u" value="'+(b.u||'')+'" placeholder="—" aria-label="Último uso de '+r.code+'"></td>'+
   '<td><select data-k="'+r.k+'" data-f="res" aria-label="Resultado de '+r.code+'"><option value="">—</option>'+['Gol','Finalização','Posse mantida','Perdida','Contra-ataque sofrido'].map(o=>'<option'+(b.res===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td>'+
-  '<td><span class="st '+(re?'w':'ok')+'">'+(b.u?(re?'Descanso · '+re+' jogo'+(re>1?'s':''):'Disponível'):'Não usada')+'</span></td></tr>';}).join('');}
+  '<td><span class="st '+(re?'w':'ok')+'">'+(b.u?(re?'Aguardar · '+re+' jogo'+(re>1?'s':''):'Disponível'):'Não usada')+'</span></td></tr>';}).join('');}
 function all(){S.f={};F.forEach(id=>S.f[id]=val(id));S.gap=val('gap');save();draw();renderRecs();renderBank();}
 $('#f').addEventListener('input',all);$('#gap').addEventListener('change',all);
 $('#bank').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;S.bank[t.dataset.k]=S.bank[t.dataset.k]||{};S.bank[t.dataset.k][t.dataset.f]=t.dataset.f==='u'?(+t.value||null):t.value;all();});
@@ -251,7 +251,7 @@ $('#reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={bank:{}};
 $('#copy').onclick=async()=>{const {list}=score();const L=['Ficha de bola parada · '+(val('adv')||'adversário')+' · jogo '+val('jogo'),
   'Marcação: '+$('#marc').selectedOptions[0].text+' · '+val('nz')+' em zona · '+val('ni')+' individuais','Postes: '+$('#post').selectedOptions[0].text+' · Goleiro: '+$('#gk').selectedOptions[0].text,
   'Curta: '+$('#curta').selectedOptions[0].text+' · Rebote: '+$('#rb').selectedOptions[0].text+' · Contra-ataque: '+val('ca'),'Bloqueadores do rival: '+val('blq')+' · Sobra livre: '+(val('livre')||'—')+' · Trajetória: '+$('#pe').selectedOptions[0].text,'Arbitragem pune bloqueio: '+$('#arb').selectedOptions[0].text,
-  'Ordem sugerida: '+list.map(r=>r.code+(r.r?' (descanso)':'')).join(' > '),'Proposta baseada em benchmarks; validar com a comissão.'];
+  'Ordem sugerida: '+list.map(r=>r.code+(r.r?' (aguardar)':'')).join(' > '),'Proposta baseada em benchmarks; validar com a comissão.'];
  try{await navigator.clipboard.writeText(L.join('\n'));$('#copyMsg').textContent='Ficha copiada.';}catch(e){$('#copyMsg').textContent='Não foi possível copiar neste navegador.';}};
 all();
 }
