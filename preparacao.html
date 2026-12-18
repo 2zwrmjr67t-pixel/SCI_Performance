@@ -66,6 +66,7 @@ button,select,input{font:inherit;color:inherit}
 .step .q{font-size:13px;color:var(--fg);border-left:2px solid var(--red);padding-left:10px}
 </style>
 <section class="wrap">
+  <p class="aviso" style="margin-top:20px"><b>Material preliminar de análise, a validar pela análise técnica.</b> Organiza referências públicas e propõe uma ordem de leitura. Não é prescrição tática: toda rotina deve ser conferida em vídeo e aprovada pela comissão técnica antes de ser usada, inclusive no que toca bloqueio e arbitragem.</p>
   <div class="flow">
     <div class="step"><span class="n">1</span><h3>Repertório</h3><p>Um banco de rotinas montado ao longo do tempo: vídeo de outros times, outros esportes e o próprio histórico.</p><p class="q">O agente de Jover conta que ele chegou ao primeiro encontro com mil escanteios estudados. <span class="tag i">Relato · fonte fraca</span></p></div>
     <div class="step"><span class="n">2</span><h3>Adversário</h3><p>Antes de cada jogo, estudar como o rival defende: zona ou individual, quem guarda os postes, o goleiro, a segunda bola.</p><p class="q">“Tenta identificar fraquezas na forma como os times defendem.” Dean Smith sobre Jover. <span class="tag v">Verificado · Guardian</span></p></div>
@@ -107,7 +108,7 @@ button,select,input{font:inherit;color:inherit}
 <section class="wrap sec" id="ficha">
   <p class="brk">Ferramenta 1 · ficha do adversário</p>
   <p class="bigq">Como ele <em>defende escanteio?</em></p>
-  <p class="sub">Preencha a partir dos últimos 8 a 10 escanteios defensivos do rival, em vídeo. A ficha cabe em uma página: linha, bloqueadores, rebote, quem sobra livre e o pé do cobrador <span class="tag" style="color:var(--pro);border-color:rgba(134,179,204,.45)">Fala direta · V21 Rodrigo Caio</span>. O Sofascore não traz esses dados: é trabalho de análise. A defesa aparece desenhada e o repertório do Inter é ordenado para esse adversário.</p>
+  <p class="sub">Preencha a partir dos últimos 8 a 10 escanteios defensivos do rival, em vídeo. A ficha cabe em uma página: linha, bloqueadores, rebote, quem sobra livre e o pé do cobrador <span class="tag" style="color:var(--pro);border-color:rgba(134,179,204,.45)">Fala direta · V21 Rodrigo Caio</span>. O Sofascore não traz esses dados: é trabalho de análise. O esquema ao lado é ilustrativo: é montado a partir das quantidades informadas, não mostra a posição real de cada jogador. O repertório do Inter é ordenado a partir de poucos campos (veja a nota abaixo da ordem).</p>
   <div class="ficha">
     <div class="card">
       <form class="form" id="f" onsubmit="return false">
@@ -118,22 +119,24 @@ button,select,input{font:inherit;color:inherit}
         <label>Postes guardados<select id="post"><option value="1">Só o 1º</option><option value="0">Nenhum</option><option value="2">Os dois</option></select></label>
         <label>Goleiro no cruzamento<select id="gk"><option value="sai">Sai para cortar</option><option value="fica">Fica na linha</option></select></label>
         <label>Defensor na cobrança curta<select id="curta"><option value="1">Sim</option><option value="0">Não</option></select></label>
-        <label>Ficam para o contra-ataque<select id="ca"><option value="1">1</option><option value="0">0</option><option value="2">2</option></select></label>
+        <label>Ficam para o contra-ataque · só desenho<select id="ca"><option value="1">1</option><option value="0">0</option><option value="2">2</option></select></label>
         <label>Segunda bola (rebote)<select id="rb"><option value="1">Tem um jogador</option><option value="0">Ninguém</option></select></label>
-        <label>Bloqueadores do rival<select id="blq"><option value="0">Nenhum</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
-        <label>Pé e trajetória<select id="pe"><option value="?">A definir</option><option value="fechada">Fechada, para o gol</option><option value="aberta">Aberta, saindo do gol</option></select></label>
-        <label class="w">Quem tende a sobrar livre<input id="livre" type="text" placeholder="Ex.: o zagueiro que vem de trás" autocomplete="off"></label>
+        <label>Bloqueadores do rival · só registro<select id="blq"><option value="0">Nenhum</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+        <label>Pé e trajetória · só registro<select id="pe"><option value="?">A definir</option><option value="fechada">Fechada, para o gol</option><option value="aberta">Aberta, saindo do gol</option></select></label>
+        <label class="w">Quem tende a sobrar livre · só registro<input id="livre" type="text" placeholder="Ex.: o zagueiro que vem de trás" autocomplete="off"></label>
         <label class="w">A arbitragem tem punido bloqueio?<select id="arb"><option value="?">Não confirmado</option><option value="nao">Não</option><option value="sim">Sim</option></select></label>
         <label class="w">Jogo atual (nº na temporada)<input id="jogo" type="number" min="1" max="80" value="1" inputmode="numeric"></label>
       </form>
       <div class="btns"><button class="btn p" id="copy" type="button">Copiar ficha</button><button class="btn" id="reset" type="button">Limpar</button></div>
+      <p class="note">Campos “só registro” entram na ficha copiada, mas não mudam a ordem sugerida; “só desenho” aparece no esquema, sem peso na ordem.</p>
       <p class="note" id="copyMsg">Os campos ficam salvos só neste navegador.</p>
     </div>
     <div class="card">
       <div class="fig" id="pitch"><svg id="svg" role="img" aria-label="Desenho da defesa do adversário no escanteio"></svg></div>
+      <p class="note" style="margin:0 0 8px">Esquema ilustrativo, gerado pelos campos. Não é a posição observada no vídeo.</p>
       <div class="legend"><span style="--c:#8C837C">Em zona</span><span style="--c:#C8BFB7">Individual</span><span style="--c:#73C28E">Goleiro</span><span style="--c:#86B3CC">Rebote e contra-ataque</span><span style="--c:#F2C14E">Fraqueza provável</span></div>
       <div class="recs" id="recs"></div>
-      <p class="note">Ordem sugerida pela lógica dos benchmarks, não por dado medido. A decisão é da comissão. <span class="tag i">Inferência</span></p>
+      <p class="note">Ordem sugerida pela lógica dos benchmarks, não por dado medido. Pesa só: marcação, jogadores em zona e individuais, postes, goleiro, curta, rebote e arbitragem. A decisão é da comissão. <span class="tag i">Inferência</span></p>
     </div>
   </div>
 </section>
@@ -292,19 +295,19 @@ all();
 const SRC={t10:'Top 10 de gols de escanteio, Premier League 24/25 (analista em vídeo)',psg:'Análise de bola parada do PSG de Luis Enrique (analista em vídeo)'};
 const ND='não descrito';
 const CAT=[
-{id:'C-01',n:'Curto 2v1 com infiltrado livre no 2º pau',src:'t10',tg:['curto','bloqueio','2º pau'],
+{id:'C-01',n:'Curto 2v1 com infiltrado livre no 2º pau',src:'t10',tg:['curto','bloqueio','2º pau'],bq:'Bloqueio de um atacante sobre um marcador; contato não descrito pela fonte.',
  pos:'2v1 no flanco da cobrança; 3 altos na marca do pênalti contra 3 defensores; um atacante livre na trave distante.',
  mov:'Passe rápido a quem corre ao 1º pau; um atacante bloqueia um marcador; os 3 da marca do pênalti arrancam ao gol e arrastam a marcação, abrindo o espaço da pequena área.',
  cob:'Curta e rápida.',fin:'O atacante livre do 2º pau, de primeira, após passe de primeira do receptor.',s2:ND},
-{id:'C-02',n:'Tela de altos e corrida oculta ao 1º pau',src:'t10',tg:['bloqueio','1º pau'],
+{id:'C-02',n:'Tela de altos e corrida oculta ao 1º pau',src:'t10',tg:['bloqueio','1º pau'],bq:'Tela de visão feita por 3 altos e um bloqueio com a mão, descrito pela fonte. São riscos diferentes.',
  pos:'4 atacantes dentro da área em marcação individual; o finalizador escondido atrás dos três altos.',
  mov:'Os 3 altos bloqueiam a visão dos marcadores e formam a tela; um deles bloqueia um adversário com a mão; o escondido corre até o 1º pau, livre.',
  cob:ND,fin:'O jogador que corre por trás da tela.',s2:ND,nota:'Bloqueio com a mão tende a ser punido. Ponto para a comissão avaliar com a arbitragem.'},
-{id:'C-03',n:'Atrair ao 1º pau e atacar o espaço vazio do 2º, com goleiro bloqueado',src:'t10',tg:['bloqueio','2º pau','goleiro'],
+{id:'C-03',n:'Atrair ao 1º pau e atacar o espaço vazio do 2º, com goleiro bloqueado',src:'t10',tg:['bloqueio','2º pau','goleiro'],bq:'3 atacantes diante do goleiro, bloqueando saída e visão. O narrador chama de bloqueio legal; é fala dele, não decisão de arbitragem.',
  pos:'Maioria dos atacantes na trave distante; um zagueiro parado na marca do pênalti; 3 atacantes diante do goleiro.',
  mov:'Na cobrança, o grupo do 2º pau corre ao 1º e arrasta a defesa; o zagueiro ataca o espaço que sobrou; os 3 bloqueiam a saída e a visão do goleiro.',
  cob:ND,fin:'O zagueiro da marca do pênalti, de cabeça.',s2:ND},
-{id:'C-04',n:'Trenzinho em curva por trás do goleiro',src:'t10',tg:['bloqueio','1º pau','goleiro'],
+{id:'C-04',n:'Trenzinho em curva por trás do goleiro',src:'t10',tg:['bloqueio','1º pau','goleiro'],bq:'Bloqueio deliberado no goleiro, descrito pela fonte; contato não detalhado.',
  pos:'Fila indiana na borda da área, começando do lado do 2º pau.',
  mov:'Corridas em curva do 2º para o 1º pau, passando por trás do goleiro; um bloqueio deliberado no goleiro tira a saída dele.',
  cob:'Cruzamento ao 1º pau.',fin:'Quem chega ao 1º pau; o defensor adversário não alcança a bola.',s2:ND},
@@ -316,7 +319,7 @@ const CAT=[
  pos:'Grupo na zona central da grande área.',
  mov:'O atacante empurra de leve o marcador e corre ao 1º pau; desvia a bola cruzando o gol; no 2º pau o marcador perde a referência do finalizador.',
  cob:'Cobrança sem tipo descrito; o atacante chega primeiro ao 1º pau.',fin:'O jogador livre no 2º pau.',s2:ND,nota:'A fonte nomeia o finalizador de forma ambígua; mantido como função.'},
-{id:'C-07',n:'Parede no 1º pau e corrida da marca do pênalti',src:'t10',tg:['bloqueio','1º pau'],
+{id:'C-07',n:'Parede no 1º pau e corrida da marca do pênalti',src:'t10',tg:['bloqueio','1º pau'],bq:'Jogadores do 1º pau bloqueiam defensores; contato não descrito.',
  pos:'1º pau lotado, formando uma "parede de corpos"; o atacante forte no jogo aéreo na marca do pênalti.',
  mov:'Ele vence o marcador na corrida ao 1º pau; os do 1º pau bloqueiam os defensores; um defensor recua dois passos e abre o espaço final.',
  cob:ND,fin:'O atacante que veio da marca do pênalti.',s2:ND,nota:'Parte do espaço aberto veio de um recuo do defensor; não é efeito garantido da jogada.'},
@@ -353,7 +356,7 @@ function renderCat(){
  const dd=(v)=>'<dd'+(v===ND?' class="nd"':'')+'>'+esc(v)+'</dd>';
  $('#cat').innerHTML=L.map(c=>'<details class="play"><summary><span class="code">'+c.id+'</span><span><b>'+esc(c.n)+'</b><small>'+esc(SRC[c.src])+' · '+c.tg.map(esc).join(' · ')+'</small></span><span class="grau" style="margin-left:auto">Grau B</span></summary><div class="body"><dl>'+
   '<dt>Quem diz</dt><dd>'+esc(SRC[c.src])+'. Uma fonte só. <span class="tag v">Verificado — transcrição da fonte</span></dd>'+
-  '<dt>Posições</dt>'+dd(c.pos)+'<dt>Movimentos e bloqueios</dt>'+dd(c.mov)+'<dt>Cobrança</dt>'+dd(c.cob)+'<dt>Quem finaliza</dt>'+dd(c.fin)+'<dt>Segunda bola</dt>'+dd(c.s2)+
+  '<dt>Posições</dt>'+dd(c.pos)+'<dt>Movimentos e bloqueios</dt>'+dd(c.mov)+(c.bq?'<dt>Tipo de bloqueio</dt><dd>'+esc(c.bq)+' Leitura da arbitragem brasileira: não confirmada. <span class="tag i">Lacuna</span></dd>':'')+'<dt>Cobrança</dt>'+dd(c.cob)+'<dt>Quem finaliza</dt>'+dd(c.fin)+'<dt>Segunda bola</dt>'+dd(c.s2)+
   (c.nota?'<dt>Atenção</dt><dd>'+esc(c.nota)+'</dd>':'')+
   '<dt>Contra qual defesa</dt><dd class="nd">Não confirmado: a fonte não relaciona a jogada a um tipo de defesa. <span class="tag i">Lacuna</span></dd>'+
   '<dt>Validação</dt><dd>Pendente: conferência no vídeo (sobe a Grau A) e análise técnica da comissão.</dd></dl>'+
