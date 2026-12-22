@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Bola Parada · Escanteio 3D · teste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Peça de teste, separada das outras páginas. Etapa 1: cenário, luz e câmeras. */
+:root{
+  color-scheme:dark;
+  --ink:#0F0D0D;--line-2:#3D3535;--fg:#F3EFEA;--fg-2:#C8BFB7;--fg-3:#968D85;--red:#D3122C;--red-hi:#EF3A50;
+  --display:'Archivo','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --g:clamp(16px,3vw,40px);
+}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#gl.drag{cursor:grabbing}
+.vig{position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(15,13,13,.72),rgba(15,13,13,0) 15%,rgba(15,13,13,0) 70%,rgba(15,13,13,.82))}
+.brk{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2);margin:0}
+.brk::before{content:"[ ";color:var(--red-hi)}.brk::after{content:" ]";color:var(--red-hi)}
+header{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--g);pointer-events:none}
+.brand{font:800 18px var(--display);font-stretch:80%;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.brand b{color:var(--red-hi);font-weight:inherit}
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:0 var(--g) 24px;pointer-events:none}
+h1{font:800 clamp(26px,2.7vw,42px)/.92 var(--display);font-stretch:75%;text-transform:uppercase;margin:8px 0 10px}
+.src{margin:0;font-size:13.5px;line-height:1.45;color:var(--fg-2)}
+.src a{color:var(--fg);pointer-events:auto}
+.cams{display:flex;gap:8px;pointer-events:auto}
+.cams button{appearance:none;border:1px solid var(--line-2);background:rgba(15,13,13,.78);color:var(--fg);font:600 13.5px var(--body);padding:10px 16px;border-radius:999px;cursor:pointer}
+.cams button:hover{border-color:var(--fg-3)}
+.cams button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cams button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.right{display:grid;gap:10px;justify-items:end}
+.hint{margin:0;font-size:12.5px;color:var(--fg-2)}
+@media (max-width:760px){.right{justify-items:start}}
+#fb{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="gl" role="img" aria-label="Campo em 3D, com o gol, a área e o canto da cobrança"></canvas>
+<div class="vig" aria-hidden="true"></div>
+<header><span class="brand">Bola <b>parada</b> · 3D</span><p class="brk">Teste · etapa 1 · campo e câmeras</p></header>
+<footer>
+  <div>
+    <p class="brk">Escanteio · esquerda · 07:49</p>
+    <h1>Arsenal × Man. United</h1>
+    <p class="src">Fonte: <a href="https://www.youtube.com/watch?v=yUvmssN2bt8" target="_blank" rel="noopener">Arsenal’s Corner Tactics Explained</a>, The Tactics Guy (YouTube).</p>
+  </div>
+  <div class="right">
+    <div class="cams" role="group" aria-label="Câmera">
+      <button type="button" data-c="tv" aria-pressed="true">Transmissão</button>
+      <button type="button" data-c="top" aria-pressed="false">De cima</button>
+      <button type="button" data-c="low" aria-pressed="false">Rente ao campo</button>
+    </div>
+    <p class="hint">Arraste para girar · role para aproximar</p>
+  </div>
+</footer>
+<div id="fb"><p>O navegador não iniciou o 3D. Verifique a conexão ou ative a aceleração de hardware.</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const fail=()=>{document.getElementById('fb').style.display='grid';};
+if(!window.THREE){fail();return;}
+const T=THREE,cv=document.getElementById('gl');
+let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(e){fail();return;}
+const C=h=>new T.Color(h).convertSRGBToLinear();
+const V=(x,y,z)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;}; // cenário igual a cada abertura
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+const S=new T.Scene();S.background=new T.Color(0x0b0a0b);S.fog=new T.Fog(0x0b0a0b,110,260);
+
+/* Medidas oficiais, em metros. X = linha de fundo, Z = campo adentro, Y = altura. Gol atacado em Z=0. */
+const LOW={p:[-12.5,1.5,16],t:[.2,1.25,1],f:36,hold:16/9};
+const HW=34,LEN=105,ANISO=R.capabilities.getMaxAnisotropy();
+
+/* ---------- luz: refletores, um principal com sombra marcada e outro mais fraco ---------- */
+S.add(new T.HemisphereLight(0xdfe8ff,0x2c3a1c,.36));
+function flood(x,y,z,i,map){const l=new T.DirectionalLight(0xfff6e8,i);l.position.set(x,y,z);l.target.position.set(0,0,14);S.add(l,l.target);
+  if(map){l.castShadow=true;l.shadow.mapSize.set(map,map);const c=l.shadow.camera;c.left=-42;c.right=42;c.top=34;c.bottom=-34;c.near=10;c.far=170;l.shadow.bias=-.0004;l.shadow.normalBias=.02;l.shadow.radius=2.5;}}
+flood(48,52,50,.86,4096);flood(-52,50,34,.42,2048);flood(10,55,-60,.2,0);
+
+/* ---------- gramado: cor e textura calculadas por posição, sem imagem repetida ---------- */
+const grass=new T.MeshStandardMaterial({color:C(0xffffff),roughness:.95,metalness:0});
+grass.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vW;
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float det(vec2 p,float fr){float w=max(length(dFdx(p)),length(dFdy(p)))*fr;return (vn(p*fr)-.5)*(1.-smoothstep(.35,1.1,w));}`)
+  .replace('#include <color_fragment>',`#include <color_fragment>
+{ vec2 p=vW.xz;
+  float inside=step(abs(p.x),36.)*step(-2.,p.y)*step(p.y,107.);
+  float b=sin(p.y*3.14159265/5.5),fw=fwidth(p.y*3.14159265/5.5);
+  float band=smoothstep(-.12-fw,.12+fw,b);
+  vec3 g=mix(vec3(.070,.128,.022),vec3(.088,.156,.028),mix(.5,band,inside));
+  float big=vn(p*.16)*.6+vn(p*.55+9.)*.4;
+  g*=.88+.24*big;
+  g=mix(g,vec3(.135,.158,.048),.16*smoothstep(.55,.9,vn(p*.33+31.)));
+  float wear=exp(-(p.x*p.x/14.+(p.y-1.2)*(p.y-1.2)/3.5));
+  g=mix(g,vec3(.145,.140,.062),.30*wear*(.5+vn(p*3.)));
+  float d=det(mat2(.8,.6,-.6,.8)*p,4.3)*.14+det(mat2(.6,.8,-.8,.6)*p*vec2(1.,.6),17.)*.34+det(p*vec2(1.,.45),62.)*.6;
+  g*=1.+d;
+  diffuseColor.rgb=g; }`);
+};
+const ground=new T.Mesh(new T.PlaneGeometry(240,240),grass);ground.rotation.x=-Math.PI/2;ground.position.z=52;ground.receiveShadow=true;S.add(ground);
+
+/* folhas de grama de verdade, só onde a câmera baixa enxerga de perto */
+const blades=(()=>{const N=260000,g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute([-.004,0,0,.004,0,0,0,.034,.012,.004,0,0,-.004,0,0,0,.034,.012],3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0],3));
+  const m=new T.InstancedMesh(g,new T.MeshStandardMaterial({roughness:.95}),N),o=new T.Object3D(),c=new T.Color();
+  for(let i=0;i<N;i++){const r=.3+11*Math.pow(rnd(),.8),a=rnd()*6.283;const x=LOW.p[0]+Math.cos(a)*r,z=LOW.p[2]+Math.sin(a)*r;
+    o.position.set(x,0,z);o.rotation.set((rnd()-.5)*.7,rnd()*6.283,(rnd()-.5)*.7);o.scale.setScalar(.55+rnd()*.7);o.updateMatrix();m.setMatrixAt(i,o.matrix);
+    const k=(Math.sin(z*Math.PI/5.5)>0?1.12:.94)*(.7+rnd()*.55);c.setRGB(.082*k,.142*k,.026*k);m.setColorAt(i,c);}
+  m.receiveShadow=true;m.visible=false;m.frustumCulled=false;S.add(m);return m;})();
+
+/* ---------- linhas de cal, 12 cm ---------- */
+const chalk=new T.MeshStandardMaterial({color:C(0xe9ece4),roughness:1,transparent:true,opacity:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+function flat(g,x,z,ry){const m=new T.Mesh(g,chalk);m.rotation.set(-Math.PI/2,0,ry||0);m.position.set(x,.006,z);m.receiveShadow=true;S.add(m);}
+const LW=.12;
+const hx=(x1,x2,z)=>flat(new T.PlaneGeometry(x2-x1+LW,LW),(x1+x2)/2,z),vz=(x,z1,z2)=>flat(new T.PlaneGeometry(LW,z2-z1-LW),x,(z1+z2)/2);
+const arc=(x,z,r,a0,a1)=>flat(new T.RingGeometry(r-LW/2,r+LW/2,96,1,a0,a1-a0),x,z); // ângulo medido com -Z para cima
+hx(-HW,HW,0);hx(-HW,HW,LEN);hx(-HW,HW,LEN/2);vz(-HW,0,LEN/2);vz(-HW,LEN/2,LEN);vz(HW,0,LEN/2);vz(HW,LEN/2,LEN);
+arc(0,LEN/2,9.15,0,Math.PI*2);
+const dA=Math.acos(5.5/9.15);
+[[0,1],[LEN,-1]].forEach(([z,s])=>{[[20.16,16.5],[9.16,5.5]].forEach(([w,d])=>{const q=z+s*d;hx(-w,w,q);vz(-w,Math.min(z,q),Math.max(z,q));vz(w,Math.min(z,q),Math.max(z,q));});
+  flat(new T.CircleGeometry(.12,24),0,z+s*11);const c=s>0?-Math.PI/2:Math.PI/2;arc(0,z+s*11,9.15,c-dA,c+dA);});
+arc(-HW,0,1,-Math.PI/2,0);arc(HW,0,1,Math.PI,1.5*Math.PI);arc(-HW,LEN,1,0,Math.PI/2);arc(HW,LEN,1,Math.PI/2,Math.PI);
+
+/* ---------- gol ---------- */
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=ANISO;return t;}
+const post=new T.MeshStandardMaterial({color:C(0xf4f4f1),roughness:.35}),dark=new T.MeshStandardMaterial({color:C(0x2a2a2c),roughness:.6});
+function bar(a,b,r,m,cast){const d=b.clone().sub(a),k=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),20),m);k.position.copy(a).addScaledVector(d,.5);k.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());k.castShadow=cast!==false;S.add(k);return k;}
+function net(w,h,place){const t=tex(128,128,(g)=>{g.clearRect(0,0,128,128);g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=9;g.strokeRect(0,0,128,128);});
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/.13,h/.13);
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false,color:C(0xd8dcd8)}));place(m);S.add(m);}
+[[0,-1],[LEN,1]].forEach(([z,s])=>{const w=3.72,h=2.5,d=2.1,b=z+s*d;
+  bar(V(-w,0,z),V(-w,h,z),.06,post);bar(V(w,0,z),V(w,h,z),.06,post);bar(V(-w-.06,h,z),V(w+.06,h,z),.06,post);
+  [-w,w].forEach(x=>{bar(V(x,.03,z),V(x,.03,b),.03,post);bar(V(x*1.12,0,b+s*.9),V(x*1.12,2.9,b+s*.9),.045,dark);});bar(V(-w,.03,b),V(w,.03,b),.03,post);
+  net(2*w,h,m=>m.position.set(0,h/2,b));net(2*w,d,m=>{m.rotation.x=Math.PI/2;m.position.set(0,h,z+s*d/2);});
+  [-w,w].forEach(x=>net(d,h,m=>{m.rotation.y=Math.PI/2;m.position.set(x,h/2,z+s*d/2);}));});
+
+/* bandeiras de canto e bola na marca */
+const flagM=new T.MeshStandardMaterial({color:C(0xf3efea),roughness:.8,side:T.DoubleSide});
+[[-HW,0],[HW,0],[-HW,LEN],[HW,LEN]].forEach(([x,z])=>{bar(V(x,0,z),V(x,1.5,z),.02,flagM);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1.5,0,0,1.14,0,-Math.sign(x)*.42,1.3,.1],3));g.computeVertexNormals();const f=new T.Mesh(g,flagM);f.position.set(x,0,z);f.castShadow=true;S.add(f);});
+const ball=new T.Mesh(new T.SphereGeometry(.11,32,24),new T.MeshStandardMaterial({roughness:.45,map:tex(512,256,(g,w,h)=>{g.fillStyle='#f0c23c';g.fillRect(0,0,w,h);g.strokeStyle='#4a2a52';g.lineWidth=12;for(let i=0;i<5;i++){g.beginPath();for(let y=0;y<=h;y+=8)g.lineTo(i*w/4+Math.sin(y/h*6.283+i)*26,y);g.stroke();}})}));
+ball.position.set(-HW+.35,.11,.55);ball.castShadow=true;S.add(ball);
+
+/* ---------- entorno: placas, mureta e torcida simples ---------- */
+const track=new T.MeshStandardMaterial({color:C(0x3a2320),roughness:1}),wall=new T.MeshStandardMaterial({color:C(0x7d1420),roughness:.8});
+const BZ=-5.6,BX=HW+5.6,Z2=LEN+5.6;
+function box(w,h,d,x,y,z,m){const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;S.add(b);return b;}
+const lts=[];const drawB=(g,w,h)=>{g.fillStyle='#141112';g.fillRect(0,0,w,h);g.font='800 84px Archivo, "Arial Narrow", Arial, sans-serif';g.textBaseline='middle';
+  let x=40;[['BOLA ','#F3EFEA'],['PARADA','#EF3A50']].concat([['ESTUDO ','#F3EFEA'],['DE CASO','#EF3A50']]).forEach(([s,c],i)=>{if(i===2)x=1064;g.fillStyle=c;g.fillText(s,x,h/2+4);x+=g.measureText(s).width;});};
+const lt=tex(2048,128,drawB);
+lt.wrapS=T.RepeatWrapping;
+function board(len,x,z,ry){const t=lt.clone();t.needsUpdate=true;lts.push(t);t.repeat.set(Math.round(len/15),1);const m=new T.Mesh(new T.PlaneGeometry(len,.95),new T.MeshBasicMaterial({map:t,color:C(0xc9c9c9)}));m.position.set(x,.5,z);m.rotation.y=ry;S.add(m);
+  const k=box(len,.95,.12,x,.475,z,dark);k.rotation.y=ry;k.translateZ(-.07);k.castShadow=true;}
+board(2*BX,0,BZ,0);board(2*BX,0,Z2,Math.PI);board(Z2-BZ,-BX,(BZ+Z2)/2,Math.PI/2);board(Z2-BZ,BX,(BZ+Z2)/2,-Math.PI/2);
+// piso atrás das placas e mureta
+const GAP=4.2;
+box(2*(BX+GAP),.02,GAP,0,.012,BZ-GAP/2-.1,track);box(2*(BX+GAP),.02,GAP,0,.012,Z2+GAP/2+.1,track);
+[-1,1].forEach(s=>box(GAP,.02,Z2-BZ,s*(BX+GAP/2+.1),.012,LEN/2,track));
+const WX=BX+GAP,WZ=BZ-GAP,WZ2=Z2+GAP;
+box(2*WX,1.15,.2,0,.57,WZ,wall);box(2*WX,1.15,.2,0,.57,WZ2,wall);[-1,1].forEach(s=>box(.2,1.15,WZ2-WZ,s*WX,.57,LEN/2,wall));
+// arquibancada em degraus: anel de cantos arredondados; cada torcedor = tronco + cabeça, uma única malha repetida
+const ROWS=34,DR=.76,DY=.42,cx=0,cz=(WZ+WZ2)/2,hw=WX,hz=(WZ2-WZ)/2;
+function ringPt(off,s){ // caminho a uma distância "off" da mureta; s em metros
+  const a=2*hw,b=2*hz,q=Math.PI/2*off,seg=[a,q,b,q,a,q,b,q];let i=0;while(i<7&&s>seg[i]){s-=seg[i];i++;}
+  const k=i>>1,rot=k*Math.PI/2;let x,z,n;
+  const ha=k%2?hz:hw,hb=k%2?hw:hz;
+  if(i%2===0){x=-ha+s;z=-hb-off;n=0;}else{const t=off?s/off:0;x=ha+Math.sin(t)*off;z=-hb-Math.cos(t)*off;n=t;}
+  const c=Math.cos(rot),d=Math.sin(rot);return[cx+x*c-z*d,cz+x*d+z*c,-(rot+n)];}
+const per=o=>4*hw+4*hz+2*Math.PI*o;
+{const pos=[],idx=[];const N=260;
+ for(let r=0;r<ROWS;r++){const y=1+r*DY,o0=.1+r*DR,o1=o0+DR;const base=pos.length/3;
+  for(let i=0;i<=N;i++){const f=i/N*.99999;const p0=ringPt(o0,f*per(o0)),p1=ringPt(o1,f*per(o1));pos.push(p0[0],y-DY,p0[1],p0[0],y,p0[1],p1[0],y,p1[1]);}
+  for(let i=0;i<N;i++){const a=base+i*3,b=a+3;idx.push(a,a+1,b,b,a+1,b+1,a+1,a+2,b+1,b+1,a+2,b+2);}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ S.add(new T.Mesh(g,new T.MeshLambertMaterial({color:C(0x2a1719),side:T.DoubleSide})));}
+function merge(list){const P=[],N=[];list.forEach(g=>{g=g.index?g.toNonIndexed():g;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);});const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));return o;}
+{const bodyG=merge([new T.CylinderGeometry(.15,.2,.62,6).scale(1.15,1,.75).translate(0,.62,0),new T.CylinderGeometry(.17,.17,.4,6).translate(0,.2,.05)]),headG=new T.SphereGeometry(.115,7,5).translate(0,1.1,0);
+ const spots=[];for(let r=0;r<ROWS;r++){const o=.1+(r+.55)*DR,L=per(o),n=Math.floor(L/.47);for(let i=0;i<n;i++){if(rnd()<.05)continue;const p=ringPt(o,(i+.5+(rnd()-.5)*.3)/n*L);
+   if(p[1]>74)continue; // só a metade do campo que aparece
+   if(Math.hypot(p[0]-65,p[1]-51.5)<9)continue; // abre espaço para a câmera de transmissão
+   spots.push([p[0],1+r*DY+(rnd()*.14),p[1],p[2]]);}}
+ const m=new T.InstancedMesh(bodyG,new T.MeshLambertMaterial(),spots.length),h=new T.InstancedMesh(headG,new T.MeshLambertMaterial(),spots.length),o=new T.Object3D(),c=new T.Color();
+ const pal=[0x17171b,0x1d2028,0x26262b,0x14161c,0x34302f,0x3c3a3a,0x51201f,0x641722,0x6e1c26,0x5b5a5a,0x8c8782,0x222b3a],skin=[0xb98a6e,0x9c6f55,0xc79a80,0x6b4836,0x2a201c,0x3b2c22];
+ spots.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3]+(rnd()-.5)*.6,0);o.scale.setScalar(.8+rnd()*.16);o.updateMatrix();m.setMatrixAt(i,o.matrix);h.setMatrixAt(i,o.matrix);
+  m.setColorAt(i,c.copy(C(pal[Math.floor(rnd()*pal.length)])).multiplyScalar(.5));h.setColorAt(i,c.copy(C(skin[Math.floor(rnd()*skin.length)])).multiplyScalar(.36));});
+ [m,h].forEach(q=>{q.frustumCulled=false;S.add(q);});}
+
+/* ---------- câmeras ----------
+   "Transmissão" foi calculada a partir da 1ª imagem de referência, usando 12 pontos das linhas e da trave. */
+const CAM={
+  tv:{p:[65.05,15.3,51.53],t:[-1.97,0,6.61],f:12.31,hold:16/9},
+  top:{p:[0,74,14.6],t:[0,0,14.5],f:30,hold:16/9},
+  low:LOW};
+const cam=new T.PerspectiveCamera(30,1,.3,420);
+let cur=null,from=null,to=null,t0=0,key='tv',dirty=true;
+const orb=c=>{const p=V(...c.p),t=V(...c.t),d=p.clone().sub(t),s=new T.Spherical().setFromVector3(d);return{t,r:s.radius,ph:s.phi,th:s.theta,f:c.f};};
+CAM.top.p[2]=CAM.top.t[2]+.05;
+function apply(){const c=cur,a=innerWidth/innerHeight,h=16/9;cam.position.setFromSpherical(new T.Spherical(c.r,c.ph,c.th)).add(c.t);
+  cam.position.y=Math.max(.25,cam.position.y);cam.aspect=a;
+  // em janela mais estreita que 16:9, abre a lente para não cortar os lados
+  const v=c.f*Math.PI/180;cam.fov=a>=h?c.f:2*Math.atan(Math.tan(v/2)*h/a)*180/Math.PI;
+  cam.near=c.r>40?8:.2;cam.lookAt(c.t);cam.updateProjectionMatrix();
+  blades.visible=cam.position.distanceTo(V(...LOW.p))<9;dirty=true;}
+const btns=[...document.querySelectorAll('.cams button')];
+function press(k){btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===k)));}
+function go(k,now){key=k;press(k);const n=orb(CAM[k]);if(cur){while(n.th-cur.th>Math.PI)n.th-=2*Math.PI;while(n.th-cur.th<-Math.PI)n.th+=2*Math.PI;}
+  if(now||reduce||!cur){cur=n;to=null;apply();return;}from={...cur,t:cur.t.clone()};to=n;t0=performance.now();dirty=true;}
+btns.forEach(b=>b.addEventListener('click',()=>go(b.dataset.c)));
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];to=null;cv.setPointerCapture(e.pointerId);cv.classList.add('drag');});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const k=.0042*clamp(cur.f/30,.35,1);cur.th-=(e.clientX-drag[0])*k;cur.ph=clamp(cur.ph-(e.clientY-drag[1])*k,.001,1.555);drag=[e.clientX,e.clientY];press('');apply();});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drag=null;cv.classList.remove('drag');}));
+cv.addEventListener('wheel',e=>{e.preventDefault();to=null;cur.f=clamp(cur.f*Math.exp(e.deltaY*.0012),5,60);press('');apply();},{passive:false});
+function size(){R.setSize(innerWidth,innerHeight,false);if(cur)apply();}
+addEventListener('resize',size);
+if(document.fonts)document.fonts.load('800 84px Archivo').then(()=>{const c=lt.image;drawB(c.getContext('2d'),c.width,c.height);lts.forEach(t=>t.needsUpdate=true);dirty=true;}).catch(()=>{});
+const start=location.hash.slice(1);go(CAM[start]?start:'tv',true);size();
+function loop(now){requestAnimationFrame(loop);
+  if(to){const k=clamp((now-t0)/1500,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,m=(a,b)=>a+(b-a)*e;
+    cur={t:from.t.clone().lerp(to.t,e),r:m(from.r,to.r),ph:m(from.ph,to.ph),th:m(from.th,to.th),f:m(from.f,to.f)};if(k>=1){cur=to;to=null;}apply();}
+  if(dirty){dirty=false;R.render(S,cam);}} // só desenha quando algo muda: não esquenta o Mac parado
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
