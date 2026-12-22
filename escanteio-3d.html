@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Peça de teste, separada das outras páginas. Etapa 5, em andamento: jogadores e luz noturna. */
+/* Peça de teste, separada das outras páginas. Etapa 5, em andamento: jogadores, luz noturna e câmera em movimento. */
 :root{
   color-scheme:dark;
   --ink:#0F0D0D;--line-2:#3D3535;--fg:#F3EFEA;--fg-2:#C8BFB7;--fg-3:#968D85;--red:#D3122C;--red-hi:#EF3A50;
@@ -62,7 +62,7 @@ h1{font:800 clamp(26px,2.7vw,42px)/.92 var(--display);font-stretch:75%;text-tran
 <canvas id="gl" role="img" aria-label="Escanteio em 3D: o Inter ataca o primeiro pau contra uma defesa em zona de uniforme cinza"></canvas>
 <div class="vig" aria-hidden="true"></div>
 <div id="callouts" aria-hidden="true"></div>
-<header><span class="brand">Bola <b>parada</b> · 3D</span><p class="brk">Teste · etapa 5 · luz noturna</p></header>
+<header><span class="brand">Bola <b>parada</b> · 3D</span><p class="brk">Teste · etapa 5 · câmera em movimento</p></header>
 <footer>
   <div>
     <p class="brk">Inter × adversário · escanteio pela esquerda</p>
@@ -79,6 +79,7 @@ h1{font:800 clamp(26px,2.7vw,42px)/.92 var(--display);font-stretch:75%;text-tran
       <button type="button" data-c="top" aria-pressed="false">De cima</button>
       <button type="button" data-c="low" aria-pressed="false">Rente ao campo</button>
       <button type="button" data-c="est" aria-pressed="false">Estádio</button>
+      <button type="button" data-c="seg" aria-pressed="false">Acompanhar</button>
       <button type="button" id="read" aria-pressed="true">Setas e rótulos</button>
     </div>
     <p class="hint">Arraste para girar · role para aproximar</p>
@@ -608,8 +609,15 @@ const CAM={
   top:{p:[0,74,14.6],t:[0,0,14.5],f:30,hold:16/9},
   low:LOW,
   est:{p:[-13,1.7,33],t:[5,9.2,-16],f:44,hold:16/9}};
+/* "Acompanhar": aberta no sinal, corre junto com os cinco e fecha nos bloqueios. Guiada pelo tempo da jogada, então obedece à linha do tempo. */
+const PATH=[ // [tempo, posição, alvo, lente]
+  [0,42,14.5,40,-10.6,0,5.2,18.4],[1.35,41,14.2,39.4,-9.6,.1,5,18],[2.5,30,11,32,1.6,.8,3.8,16.4],[3.4,18.5,8,26,-.4,1,3.3,18],[4.3,10.5,5.6,21.5,-2.8,1.05,3,18.6],[5.4,7,4.6,18.6,-4,1.1,2.8,19],[5.9,6.6,4.5,18.2,-4.1,1.1,2.8,19]];
+function camAt(t){const n=PATH.length;t=clamp(t,0,PATH[n-1][0]);let i=0;while(i<n-2&&t>PATH[i+1][0])i++;const A=PATH[i],B=PATH[i+1],h=B[0]-A[0],k=(t-A[0])/h,k2=k*k,k3=k2*k,v=[];
+  const sl=(j,c)=>{if(j<=0||j>=n-1)return 0;const a=(PATH[j][c]-PATH[j-1][c])/(PATH[j][0]-PATH[j-1][0]),b=(PATH[j+1][c]-PATH[j][c])/(PATH[j+1][0]-PATH[j][0]);return a*b<=0?0:2*a*b/(a+b);}; // sem passar do ponto
+  for(let c=1;c<8;c++)v.push((2*k3-3*k2+1)*A[c]+(k3-2*k2+k)*h*sl(i,c)+(3*k2-2*k3)*B[c]+(k3-k2)*h*sl(i+1,c));
+  return{p:v.slice(0,3),t:v.slice(3,6),f:v[6]};}
 const cam=new T.PerspectiveCamera(30,1,.3,420);
-let cur=null,from=null,to=null,t0=0;
+let follow=false,seen=-1,cur=null,from=null,to=null,t0=0;
 const orb=c=>{const p=V(...c.p),t=V(...c.t),d=p.clone().sub(t),s=new T.Spherical().setFromVector3(d);return{t,r:s.radius,ph:s.phi,th:s.theta,f:c.f};};
 CAM.top.p[2]=CAM.top.t[2]+.05;
 function apply(){const c=cur,a=innerWidth/innerHeight,h=16/9;cam.position.setFromSpherical(new T.Spherical(c.r,c.ph,c.th)).add(c.t);
@@ -619,8 +627,9 @@ function apply(){const c=cur,a=innerWidth/innerHeight,h=16/9;cam.position.setFro
   cam.near=c.r>40?(cam.position.y>12?8:.5):.2;cam.lookAt(c.t);cam.updateProjectionMatrix();
   blades.visible=cam.position.distanceTo(V(...LOW.p))<9;dirty=true;}
 const btns=[...document.querySelectorAll('[data-c]')];
-function press(k){btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===k)));}
-function go(k,now){press(k);LB.forEach(o=>o.lv=0);const n=orb(CAM[k]);if(cur){while(n.th-cur.th>Math.PI)n.th-=2*Math.PI;while(n.th-cur.th<-Math.PI)n.th+=2*Math.PI;}
+function press(k){follow=k==='seg';seen=-1;btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===k)));}
+const near=(n,c)=>{while(n.th-c.th>Math.PI)n.th-=2*Math.PI;while(n.th-c.th<-Math.PI)n.th+=2*Math.PI;return n;};
+function go(k,now){press(k);LB.forEach(o=>o.lv=0);const n=orb(follow?camAt(time):CAM[k]);if(cur)near(n,cur);
   if(now||reduce||!cur){cur=n;to=null;apply();return;}from={...cur,t:cur.t.clone()};to=n;t0=performance.now();dirty=true;}
 btns.forEach(b=>b.addEventListener('click',()=>go(b.dataset.c)));
 let drag=null;
@@ -631,11 +640,12 @@ cv.addEventListener('wheel',e=>{e.preventDefault();to=null;cur.f=clamp(cur.f*Mat
 function size(){R.setSize(innerWidth,innerHeight,false);if(cur)apply();}
 addEventListener('resize',size);
 if(document.fonts)document.fonts.load('800 84px Archivo').then(()=>{redraw.forEach(f=>f());dirty=true;}).catch(()=>{});
-const start=location.hash.slice(1);go(CAM[start]?start:'tv',true);size();
+const start=location.hash.slice(1);go(CAM[start]||start==='seg'?start:'tv',true);size();
 function loop(now){requestAnimationFrame(loop);
+  tick(now);
+  if(follow&&time!==seen){seen=time;const n=orb(camAt(time));if(to)to=near(n,from);else{cur=n;apply();}}
   if(to){const k=clamp((now-t0)/1500,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,m=(a,b)=>a+(b-a)*e;
     cur={t:from.t.clone().lerp(to.t,e),r:m(from.r,to.r),ph:m(from.ph,to.ph),th:m(from.th,to.th),f:m(from.f,to.f)};if(k>=1){cur=to;to=null;}apply();}
-  tick(now);
   if(dirty){dirty=false;R.render(S,cam);labels();}} // só desenha quando algo muda: não esquenta o Mac parado
 setPlay(false);show();requestAnimationFrame(loop);
 })();
