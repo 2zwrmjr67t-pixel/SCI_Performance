@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Peça de teste, separada das outras páginas. Etapas 1 a 3: cenário, jogadores e movimento. */
+/* Peça de teste, separada das outras páginas. Etapas 1 a 4: cenário, jogadores, movimento e leitura. */
 :root{
   color-scheme:dark;
   --ink:#0F0D0D;--line-2:#3D3535;--fg:#F3EFEA;--fg-2:#C8BFB7;--fg-3:#968D85;--red:#D3122C;--red-hi:#EF3A50;
@@ -36,6 +36,14 @@ h1{font:800 clamp(26px,2.7vw,42px)/.92 var(--display);font-stretch:75%;text-tran
 .cams button:hover{border-color:var(--fg-3)}
 .cams button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .cams button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#callouts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.co{position:absolute;left:0;top:0;opacity:0}
+.co .dot{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 4px rgba(243,239,234,.18)}
+.co .stem{position:absolute;left:0;bottom:4px;width:1px;background:rgba(243,239,234,.85)}
+.co .lbl{position:absolute;left:-1px;white-space:nowrap;font:11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg);background:rgba(15,13,13,.86);border:1px solid var(--line-2);padding:6px 9px;border-radius:6px}
+.co.left .lbl{left:auto;right:-1px}
+.co.ball .dot{background:#F2C14E;box-shadow:0 0 0 4px rgba(242,193,78,.25)}
+#read[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:var(--ink)}
 .step{margin:0;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .cap{margin:6px 0 12px;font-size:15.5px;line-height:1.45;max-width:46ch;min-height:2.9em}
 .src{max-width:62ch;font-size:12.5px!important}
@@ -53,7 +61,8 @@ h1{font:800 clamp(26px,2.7vw,42px)/.92 var(--display);font-stretch:75%;text-tran
 <body>
 <canvas id="gl" role="img" aria-label="Escanteio em 3D: o Inter ataca o primeiro pau contra uma defesa em zona de uniforme cinza"></canvas>
 <div class="vig" aria-hidden="true"></div>
-<header><span class="brand">Bola <b>parada</b> · 3D</span><p class="brk">Teste · etapa 3 · movimento</p></header>
+<div id="callouts" aria-hidden="true"></div>
+<header><span class="brand">Bola <b>parada</b> · 3D</span><p class="brk">Teste · etapa 4 · leitura do lance</p></header>
 <footer>
   <div>
     <p class="brk">Inter × adversário · escanteio pela esquerda</p>
@@ -69,6 +78,7 @@ h1{font:800 clamp(26px,2.7vw,42px)/.92 var(--display);font-stretch:75%;text-tran
       <button type="button" data-c="tv" aria-pressed="true">Transmissão</button>
       <button type="button" data-c="top" aria-pressed="false">De cima</button>
       <button type="button" data-c="low" aria-pressed="false">Rente ao campo</button>
+      <button type="button" id="read" aria-pressed="true">Setas e rótulos</button>
     </div>
     <p class="hint">Arraste para girar · role para aproximar</p>
   </div>
@@ -436,23 +446,68 @@ function animate(t){for(const id in ACT){const a=actors[id],A=ACT[id],p=at(TR[id
     ['at','af','el','th','kn','op'].forEach((n,k)=>{buf[n][0]=o[k*2];buf[n][1]=o[k*2+1];});buf.ln=o[12];
     pose(a,buf,(a.o.hd||0)*(1-w)*(t<3?1:0));a.g.position.y=.05*run*wa*Math.abs(Math.sin(ph));}
   // bola: só até onde ela aparece nas imagens
-  const B=[[4,0,.11],[4.17,4.3,1.7],[4.63,15.8,3.2],[4.83,20.7,3.2]],u=[.9942,.1079];
-  let d=0,y=.11;if(t>4){let k=0;while(k<2&&t>B[k+1][0])k++;const r=clamp((t-B[k][0])/(B[k+1][0]-B[k][0]),0,1);d=B[k][1]+(B[k+1][1]-B[k][1])*r;y=-6.6*Math.min(t-4,.83)**2+9.2*Math.min(t-4,.83)+.11;}
-  ball.position.set(-33.8+u[0]*d,y,.12+u[1]*d);ball.rotation.z=-d*2;ball.visible=t<4.86;
+  const bp=ballPos(t);ball.position.set(...bp);ball.rotation.z=-bp[0]*2;
   R.shadowMap.needsUpdate=true;dirty=true;}
 
 /* ---------- controles da jogada ---------- */
-const $=s=>document.querySelector(s),bp=$('#play'),rg=$('#time'),cap=$('#cap'),stp=$('#step');
-const STEPS=[[0,'Posição inicial','Cinco começam juntos no segundo pau, fora da vista dos defensores em zona.'],[1.05,'Sinal','O cobrador ergue o braço e os cinco partem.'],[1.9,'Ataque ao primeiro pau','A corrida sai pelas costas da defesa, que olha para a bola.'],[4,'Cobrança e bloqueios','O 11 prende o defensor da frente; 29, 15 e 5 formam a barreira; o 2 vai ao goleiro.'],[4.86,'Fim do trecho visível','A bola some das imagens aqui. O desfecho não aparece na fonte.']];
+var $=s=>document.querySelector(s),btn=$('#play'),rg=$('#time'),cap=$('#cap'),stp=$('#step');
+const STEPS=[[0,'Posição inicial','Cinco começam juntos no segundo pau, fora da vista dos defensores em zona.'],[1.05,'Sinal','O cobrador ergue o braço e os cinco partem.'],[1.9,'Ataque ao primeiro pau','A corrida sai pelas costas da defesa, que olha para a bola.'],[4,'Cobrança e bloqueios','O 11 prende o defensor da frente; 29, 15 e 5 formam a barreira; o 2 vai ao goleiro.'],[4.86,'Fim do trecho visível','A bola para no último ponto em que aparece. O desfecho não está na fonte.']];
 let time=0,playing=false,speed=1,lastT=0,si=-1;
 const IC={p:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>',s:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/></svg>'};
-function show(){animate(time);rg.value=time;let i=0;STEPS.forEach((s,k)=>{if(time>=s[0]-1e-6)i=k;});if(i!==si){si=i;stp.textContent='0'+(i+1)+' / 05 · '+STEPS[i][1];cap.textContent=STEPS[i][2];}rg.setAttribute('aria-valuetext',time.toFixed(1)+' s, '+STEPS[i][1]);}
-function setPlay(p){if(p&&time>=END-.01)time=0;playing=p;lastT=0;bp.innerHTML=p?IC.s+'Pausar':IC.p+(time>0&&time<END-.01?'Continuar':'Rodar jogada');dirty=true;}
+function show(){animate(time);readAt(time);rg.value=time;let i=0;STEPS.forEach((s,k)=>{if(time>=s[0]-1e-6)i=k;});if(i!==si){si=i;stp.textContent='0'+(i+1)+' / 05 · '+STEPS[i][1];cap.textContent=STEPS[i][2];}rg.setAttribute('aria-valuetext',time.toFixed(1)+' s, '+STEPS[i][1]);}
+function setPlay(p){if(p&&time>=END-.01)time=0;playing=p;lastT=0;btn.innerHTML=p?IC.s+'Pausar':IC.p+(time>0&&time<END-.01?'Continuar':'Rodar jogada');dirty=true;}
 rg.max=END;rg.addEventListener('input',()=>{time=+rg.value;setPlay(false);show();});
-bp.addEventListener('click',()=>{setPlay(!playing);});
+btn.addEventListener('click',()=>{setPlay(!playing);});
 $('#speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.v;document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 addEventListener('keydown',e=>{if(e.code==='Space'&&!/BUTTON|INPUT|A/.test(e.target.tagName)){e.preventDefault();setPlay(!playing);}});
 function tick(now){if(!playing)return;if(lastT)time+=Math.min(.1,(now-lastT)/1000)*speed;lastT=now;if(time>=END){time=END;show();setPlay(false);return;}show();}
+
+
+/* ---------- leitura: setas, zona, anéis, rastro da bola e rótulos ---------- */
+const FIVE=['a29','a15','a5','a11','a2'],read=new T.Group();S.add(read);
+const flatMat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+const arrowM=flatMat(0xffffff,0),zoneF=flatMat(0xe8e6e2,0),zoneL=flatMat(0xffffff,0),ringM=flatMat(0xffffff,0);
+function ribbon(pts,w,dash,gap,head,y){ // faixa tracejada no gramado
+  const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const len=L[L.length-1],P=[];
+  const at=s=>{let i=1;while(i<L.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1),a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz)||1;return[a[0]+dx*k,a[1]+dz*k,-dz/n,dx/n];};
+  const body=len-(head?.75:0);
+  for(let s=0;s<body;s+=dash+gap){const e=Math.min(body,s+dash),m=Math.max(1,Math.ceil((e-s)/.2));for(let j=0;j<m;j++){const a=at(s+(e-s)*j/m),b=at(s+(e-s)*(j+1)/m),q=[[a,1],[a,-1],[b,1],[b,1],[a,-1],[b,-1]];q.forEach(([p,k])=>P.push(p[0]+p[2]*k*w/2,y,p[1]+p[3]*k*w/2));}}
+  if(head){const a=at(body-.05),b=at(len);P.push(a[0]+a[2]*.42,y,a[1]+a[3]*.42,a[0]-a[2]*.42,y,a[1]-a[3]*.42,b[0],y,b[1]);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));return g;}
+FIVE.forEach(id=>{let p=[];for(let t=1.2;t<=4.45;t+=.05)p.push(at(TR[id],t));
+  for(let n=0;n<14;n++)p=p.map((q,i)=>i&&i<p.length-1?[(p[i-1][0]+q[0]*2+p[i+1][0])/4,(p[i-1][1]+q[1]*2+p[i+1][1])/4]:q);
+  p=p.filter((q,i)=>!i||Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>.01);read.add(new T.Mesh(ribbon(p,.15,.5,.34,true,.022),arrowM));});
+{const z=new T.Mesh(new T.PlaneGeometry(18.32,5.5),zoneF);z.rotation.x=-Math.PI/2;z.position.set(0,.012,2.75);read.add(z);
+ read.add(new T.Mesh(ribbon([[-9.16,0],[-9.16,5.5],[9.16,5.5],[9.16,0],[-9.16,0]],.2,.4,.3,false,.016),zoneL));}
+const rings=FIVE.map(id=>{const m=new T.Mesh(new T.RingGeometry(.43,.54,48),ringM);m.rotation.x=-Math.PI/2;m.position.y=.018;read.add(m);return[id,m];});
+function ballPos(t){const k=clamp(t-4,0,.83),d=k<.17?25.3*k:k<.63?4.3+25*(k-.17):15.8+24.5*(k-.63);return[-33.8+.9942*d,.11+9.2*k-6.6*k*k,.12+.1079*d];}
+const TN=70,trail=(()=>{const P=[];for(let i=0;i<TN;i++)P.push(...ballPos(4+.83*i/(TN-1)));const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  const o=new T.Points(g,new T.PointsMaterial({color:0xf2c14e,size:5,sizeAttenuation:false,transparent:true,opacity:.95,depthWrite:false,map:tex(32,32,g2=>{g2.fillStyle='#fff';g2.beginPath();g2.arc(16,16,14,0,7);g2.fill();})}));o.material.size=5*R.getPixelRatio();o.frustumCulled=false;read.add(o);return o;})();
+const who=(id,h)=>()=>{const p=actors[id].g.position;return[p.x,h||2.05,p.z];};
+const LB=[ // [início, fim, texto, âncora, tipo]
+ [0,1.05,'Cinco juntos no 2º pau',who('a15')],[0,1.9,'Defesa em zona · oito',()=>[-.27,2.05,3.7]],
+ [1.05,2.7,'Braço erguido = sinal',who('cob',2.35)],
+ [1.9,9,'11 · prende o da frente',who('a11')],[1.9,9,'29, 15 e 5 · barreira',()=>{const s=['a29','a15','a5'].map(i=>actors[i].g.position);return[(s[0].x+s[1].x+s[2].x)/3,2.1,(s[0].z+s[1].z+s[2].z)/3];}],[1.9,9,'2 · vai ao goleiro',who('a2')],
+ [4.86,9,'Bola · último ponto visível',()=>ballPos(4.83),'ball']
+].map(l=>{const d=document.createElement('div');d.className='co'+(l[4]?' '+l[4]:'');d.innerHTML='<i class="stem"></i><i class="dot"></i><span class="lbl">'+l[2]+'</span>';$('#callouts').appendChild(d);return{a:l[0],b:l[1],f:l[3],d,s:d.children[0],l:d.children[2],lv:0};});
+let reading=true;
+const fade=(t,a,b,k)=>clamp(Math.min((t-a)/k,(b-t)/k),0,1);
+function readAt(t){read.visible=reading;arrowM.opacity=.9*fade(t,1.0,4.9,.4);zoneF.opacity=.15*fade(t,-1,2.3,.5);zoneL.opacity=.85*fade(t,-1,2.3,.5);ringM.opacity=.95;
+  rings.forEach(([id,m])=>{const p=actors[id].g.position;m.position.x=p.x;m.position.z=p.z;});trail.geometry.setDrawRange(0,t<=4?0:Math.ceil(TN*clamp((t-4)/.83,0,1)));}
+const pv=new T.Vector3();
+function labels(){const W=innerWidth,H=innerHeight,placed=[];
+  LB.forEach(o=>{const on=reading&&time>=o.a&&time<o.b;if(!on){o.d.style.opacity=0;return;}
+    pv.set(...o.f()).project(cam);if(pv.z>1||Math.abs(pv.x)>1.02||Math.abs(pv.y)>1.02){o.d.style.opacity=0;return;}
+    const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H,w=o.w||(o.w=o.l.offsetWidth),h=28,left=x+w>W-16;
+    // nível >= 0: acima do ponto; negativo: abaixo (quando falta espaço no topo)
+    const box=v=>{const t=v>=0?y-26-v*34-h:y+26+(-v-1)*34;return[left?x-w:x,t,left?x:x+w,t+h];};
+    const hit=v=>{const r=box(v);return r[1]<60||r[0]<4||placed.some(q=>r[0]<q[2]+6&&r[2]>q[0]-6&&r[1]<q[3]+5&&r[3]>q[1]-5);};
+    const lv=[o.lv,0,1,2,3,4,5,-1,-2,-3,-4,-5,-6].find(v=>!hit(v));if(lv===undefined){o.d.style.opacity=0;return;}
+    o.lv=lv;const r=box(lv),up=lv>=0;placed.push(r);
+    o.d.classList.toggle('left',left);o.d.style.opacity=1;o.d.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    o.s.style.height=(up?y-r[3]:r[1]-y)-4+'px';o.s.style.bottom=up?'4px':'auto';o.s.style.top=up?'auto':'4px';o.l.style.top=r[1]-y+'px';});}
+if(document.fonts)document.fonts.ready.then(()=>{LB.forEach(o=>o.w=0);dirty=true;});
+$('#read').addEventListener('click',e=>{reading=!reading;e.currentTarget.setAttribute('aria-pressed',String(reading));show();});
 
 /* ---------- câmeras ----------
    "Transmissão" foi calculada a partir da 1ª imagem de referência, usando 12 pontos das linhas e da trave. */
@@ -488,7 +543,7 @@ function loop(now){requestAnimationFrame(loop);
   if(to){const k=clamp((now-t0)/1500,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,m=(a,b)=>a+(b-a)*e;
     cur={t:from.t.clone().lerp(to.t,e),r:m(from.r,to.r),ph:m(from.ph,to.ph),th:m(from.th,to.th),f:m(from.f,to.f)};if(k>=1){cur=to;to=null;}apply();}
   tick(now);
-  if(dirty){dirty=false;R.render(S,cam);}} // só desenha quando algo muda: não esquenta o Mac parado
+  if(dirty){dirty=false;R.render(S,cam);labels();}} // só desenha quando algo muda: não esquenta o Mac parado
 setPlay(false);show();requestAnimationFrame(loop);
 })();
 </script>
